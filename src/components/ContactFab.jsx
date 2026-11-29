@@ -21,7 +21,7 @@ export function ContactFab() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label={`WhatsApp ${FAB_CONTACT.name}`}
-      className="group fixed bottom-6 right-6 z-50 flex items-center gap-2.5 focus:outline-hidden"
+      className="group fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 flex items-center gap-2.5 focus:outline-hidden"
     >
       <span className="hidden sm:flex items-center gap-1.5 opacity-0 group-hover:opacity-100 translate-x-2 group-hover:translate-x-0 transition-all duration-200 bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-700 text-slate-800 dark:text-slate-100 px-3.5 py-1.5 rounded-full text-[13px] font-bold shadow-md">
         <span className="w-2 h-2 rounded-full bg-[#25D366] animate-pulse" />

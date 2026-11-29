@@ -1,5 +1,5 @@
-import { useState, useMemo, useEffect, useCallback } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { useState, useMemo, useEffect, useCallback, useRef } from 'react'
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import { RevealOnScroll } from './RevealOnScroll'
 import { Icon } from './Icon'
 import { useTranslation } from '../context/LanguageContext'
@@ -147,7 +147,7 @@ function StepPreviewMockup({ stepIndex, isKannada }) {
             </span>
           </div>
 
-          <div className="grid grid-cols-2 gap-2.5 mb-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3">
             <div className="bg-white dark:bg-slate-800 p-2.5 rounded-xl border border-slate-200/80 dark:border-slate-700">
               <div className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-bold tracking-wider">
                 {isKannada ? 'ಶಾಲಾ ವಿಭಾಗ' : 'School Level'}
@@ -252,7 +252,7 @@ function StepPreviewMockup({ stepIndex, isKannada }) {
             </span>
           </div>
 
-          <div className="grid grid-cols-4 gap-1.5 mb-3 text-center">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 mb-3 text-center">
             {[
               { slot: 'P1', time: '09:30', sub: 'Maths' },
               { slot: 'P2', time: '10:15', sub: 'Sci' },
@@ -377,7 +377,7 @@ function StepPreviewMockup({ stepIndex, isKannada }) {
             </span>
           </div>
 
-          <div className="grid grid-cols-2 gap-2 mb-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3">
             <div className="bg-white dark:bg-slate-800 p-2.5 rounded-xl border border-slate-200/80 dark:border-slate-700">
               <div className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase">Certificate</div>
               <div className="font-bold text-slate-800 dark:text-slate-200 mt-0.5">Transfer Cert (TC)</div>
@@ -416,8 +416,127 @@ function StepPreviewMockup({ stepIndex, isKannada }) {
 // ============================================================================
 export function PlatformShowcase() {
   const { isKannada, t } = useTranslation()
+  const shouldReduceMotion = useReducedMotion()
   const [activeStep, setActiveStep] = useState(0)
   const [hoveredStep, setHoveredStep] = useState(null)
+  const [isAutoPlaying, setIsAutoPlaying] = useState(false)
+  const [isInView, setIsInView] = useState(false)
+  const [isTabVisible, setIsTabVisible] = useState(() =>
+    typeof document !== 'undefined' ? document.visibilityState === 'visible' : true
+  )
+
+  const sectionRef = useRef(null)
+  const hasStartedRef = useRef(false)
+  const manualCancelledRef = useRef(false)
+  const timerRef = useRef(null)
+
+  const cancelAutoplay = useCallback(() => {
+    manualCancelledRef.current = true
+    hasStartedRef.current = true
+    if (timerRef.current) {
+      clearTimeout(timerRef.current)
+      timerRef.current = null
+    }
+    setIsAutoPlaying(false)
+  }, [])
+
+  const handleSelectStep = useCallback(
+    (index) => {
+      cancelAutoplay()
+      setActiveStep(index)
+    },
+    [cancelAutoplay]
+  )
+
+  const handlePrevStep = useCallback(() => {
+    cancelAutoplay()
+    setActiveStep((prev) => Math.max(0, prev - 1))
+  }, [cancelAutoplay])
+
+  const handleNextStep = useCallback(() => {
+    cancelAutoplay()
+    setActiveStep((prev) => Math.min(5, prev + 1))
+  }, [cancelAutoplay])
+
+  // Respect reduced motion preferences
+  useEffect(() => {
+    if (shouldReduceMotion) {
+      cancelAutoplay()
+    }
+  }, [shouldReduceMotion, cancelAutoplay])
+
+  // Start automatic walkthrough once when section first enters view
+  useEffect(() => {
+    const el = sectionRef.current
+    if (!el || typeof IntersectionObserver === 'undefined') return
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0]
+        const visible = Boolean(entry && entry.isIntersecting)
+        setIsInView(visible)
+
+        const prefersReduced =
+          Boolean(shouldReduceMotion) ||
+          (typeof window !== 'undefined' &&
+            window.matchMedia &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+
+        if (
+          visible &&
+          !hasStartedRef.current &&
+          !manualCancelledRef.current &&
+          !prefersReduced
+        ) {
+          hasStartedRef.current = true
+          setIsAutoPlaying(true)
+        }
+      },
+      { threshold: 0.1 }
+    )
+
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [shouldReduceMotion])
+
+  // Track browser tab visibility so offscreen/hidden tabs do not skip steps
+  useEffect(() => {
+    const onVisibilityChange = () => {
+      setIsTabVisible(document.visibilityState === 'visible')
+    }
+    document.addEventListener('visibilitychange', onVisibilityChange)
+    return () => document.removeEventListener('visibilitychange', onVisibilityChange)
+  }, [])
+
+  // Advance every 1,800 ms (0.0s -> 1.8s -> 3.6s -> 5.4s -> 7.2s -> 9.0s -> end at 10.8s)
+  useEffect(() => {
+    if (timerRef.current) {
+      clearTimeout(timerRef.current)
+      timerRef.current = null
+    }
+
+    if (!isAutoPlaying || manualCancelledRef.current || !isInView || !isTabVisible) {
+      return undefined
+    }
+
+    timerRef.current = setTimeout(() => {
+      timerRef.current = null
+      if (manualCancelledRef.current) return
+
+      if (activeStep < 5) {
+        setActiveStep(activeStep + 1)
+      } else {
+        setIsAutoPlaying(false)
+      }
+    }, 1800)
+
+    return () => {
+      if (timerRef.current) {
+        clearTimeout(timerRef.current)
+        timerRef.current = null
+      }
+    }
+  }, [isAutoPlaying, activeStep, isInView, isTabVisible])
 
   // Step translation data
   const stepsData = useMemo(() => {
@@ -486,19 +605,14 @@ export function PlatformShowcase() {
     (e) => {
       if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
         e.preventDefault()
-        setActiveStep((prev) => (prev < 5 ? prev + 1 : prev))
+        handleNextStep()
       } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
         e.preventDefault()
-        setActiveStep((prev) => (prev > 0 ? prev - 1 : prev))
+        handlePrevStep()
       }
     },
-    []
+    [handleNextStep, handlePrevStep]
   )
-
-  useEffect(() => {
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [handleKeyDown])
 
   // Segment connection data: 5 curved connectors (0->1, 1->2, 2->3, 3->4, 4->5)
   // No connector from 5 back to 0, preventing loop implication
@@ -523,8 +637,10 @@ export function PlatformShowcase() {
 
   return (
     <section
+      ref={sectionRef}
       id="platform"
       aria-label="How it works"
+      onKeyDown={handleKeyDown}
       className="py-20 md:py-28 bg-[#F8FAFC] dark:bg-[#0c1322] border-y border-slate-200/60 dark:border-slate-800 relative overflow-hidden transition-colors duration-250 select-none"
     >
       {/* Background ambient lighting */}
@@ -621,9 +737,7 @@ export function PlatformShowcase() {
 
                 {/* 5 Inter-Step Curved Connector Paths & Directional Arrows */}
                 {connectors.map((c, idx) => {
-                  const isCompleted = activeStep > c.fromIndex
-                  const isCurrentTransition = activeStep === c.toIndex
-                  const isHovered = hoveredStep === c.fromIndex || hoveredStep === c.toIndex
+                  const isActiveArc = activeStep >= c.toIndex
 
                   return (
                     <g key={idx}>
@@ -638,7 +752,7 @@ export function PlatformShowcase() {
                       />
 
                       {/* Active highlighted progression stroke */}
-                      {(isCompleted || isCurrentTransition || isHovered) && (
+                      {isActiveArc && (
                         <motion.path
                           d={c.pathData}
                           fill="none"
@@ -646,9 +760,9 @@ export function PlatformShowcase() {
                           strokeWidth="4"
                           strokeLinecap="round"
                           filter="url(#arcGlow)"
-                          initial={{ pathLength: 0 }}
+                          initial={shouldReduceMotion ? false : { pathLength: 0 }}
                           animate={{ pathLength: 1 }}
-                          transition={{ duration: 0.45, ease: 'easeInOut' }}
+                          transition={shouldReduceMotion ? { duration: 0 } : { duration: 0.45, ease: 'easeInOut' }}
                         />
                       )}
 
@@ -659,15 +773,16 @@ export function PlatformShowcase() {
                         <path
                           d="M -4.5 -5.5 L 3.5 0 L -4.5 5.5"
                           fill="none"
-                          stroke={isCompleted || isCurrentTransition ? '#2a2fff' : 'currentColor'}
+                          stroke={isActiveArc ? '#2a2fff' : 'currentColor'}
                           strokeWidth="2.5"
                           strokeLinecap="round"
                           strokeLinejoin="round"
-                          className={
-                            isCompleted || isCurrentTransition
+                          className={`transition-colors ease-out ${
+                            isActiveArc
                               ? 'text-[#2a2fff]'
                               : 'text-slate-400 dark:text-slate-600'
-                          }
+                          }`}
+                          style={{ transitionDuration: shouldReduceMotion ? '0ms' : '220ms' }}
                         />
                       </g>
                     </g>
@@ -697,7 +812,7 @@ export function PlatformShowcase() {
               {/* CENTER: EDUDISK LOGO / CORE ENGINE EMBLEM             */}
               {/* ---------------------------------------------------- */}
               <div
-                className="absolute z-20 flex flex-col items-center justify-center w-36 h-36 rounded-full bg-white dark:bg-[#0a0f1d] border-2 border-slate-200 dark:border-slate-700 shadow-md group pointer-events-none select-none"
+                className="absolute z-20 flex flex-col items-center justify-center w-24 h-24 sm:w-32 sm:h-32 md:w-36 md:h-36 rounded-full bg-white dark:bg-[#0a0f1d] border-2 border-slate-200 dark:border-slate-700 shadow-md group pointer-events-none select-none"
                 style={{
                   top: '50%',
                   left: '50%',
@@ -705,10 +820,14 @@ export function PlatformShowcase() {
                 }}
               >
                 {/* Center Glow Ambient Ring */}
-                <div className="absolute inset-0 rounded-full bg-[#2a2fff]/10 dark:bg-[#2a2fff]/20 blur-md -z-10 animate-pulse" />
+                <div
+                  className={`absolute inset-0 rounded-full bg-[#2a2fff]/10 dark:bg-[#2a2fff]/20 blur-md -z-10 ${
+                    shouldReduceMotion ? '' : 'animate-pulse'
+                  }`}
+                />
 
                 {/* EduDisk Disc Icon Graphic */}
-                <div className="w-11 h-11 relative flex items-center justify-center mb-1">
+                <div className="w-8 h-8 sm:w-10 sm:h-10 md:w-11 md:h-11 relative flex items-center justify-center mb-0.5 sm:mb-1">
                   <svg viewBox="0 0 64 64" className="w-full h-full drop-shadow-xs">
                     <circle cx="32" cy="32" r="28" fill="#0A0D14" />
                     <circle cx="32" cy="32" r="12" fill="#FFFFFF" />
@@ -717,10 +836,10 @@ export function PlatformShowcase() {
                   </svg>
                 </div>
 
-                <span className="font-[Plus_Jakarta_Sans] text-[15px] font-extrabold text-slate-900 dark:text-white tracking-tight">
+                <span className="font-[Plus_Jakarta_Sans] text-[12px] sm:text-[14px] md:text-[15px] font-extrabold text-slate-900 dark:text-white tracking-tight">
                   EduDisk
                 </span>
-                <span className="text-[10px] font-bold text-[#2a2fff] dark:text-[#93c5fd] uppercase tracking-wider">
+                <span className="text-[8px] sm:text-[9px] md:text-[10px] font-bold text-[#2a2fff] dark:text-[#93c5fd] uppercase tracking-wider">
                   {t('workflow.coreEngine', 'Core ERP')}
                 </span>
               </div>
@@ -732,6 +851,7 @@ export function PlatformShowcase() {
                 const angle = STEP_ANGLES[meta.index]
                 const pos = polarToCartesian(CX, CY, RADIUS, angle)
                 const isActive = activeStep === meta.index
+                const isEarlier = meta.index < activeStep
                 const isHovered = hoveredStep === meta.index
                 const stepData = stepsData[meta.index] || {}
 
@@ -754,22 +874,30 @@ export function PlatformShowcase() {
                       role="tab"
                       aria-selected={isActive}
                       aria-label={`Step ${meta.num}: ${stepData.title || ''}`}
-                      onClick={() => setActiveStep(meta.index)}
+                      onClick={() => handleSelectStep(meta.index)}
                       onMouseEnter={() => setHoveredStep(meta.index)}
                       onMouseLeave={() => setHoveredStep(null)}
-                      className={`relative w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-2xl flex flex-col items-center justify-center transition-all duration-300 cursor-pointer outline-none focus-visible:ring-3 focus-visible:ring-[#2a2fff] focus-visible:ring-offset-2 ${
+                      style={{ transitionDuration: shouldReduceMotion ? '0ms' : '220ms' }}
+                      className={`relative w-12 h-12 sm:w-16 sm:h-16 md:w-[72px] md:h-[72px] rounded-xl sm:rounded-2xl border-2 flex flex-col items-center justify-center transition-[background-color,border-color,box-shadow,transform] ease-out cursor-pointer outline-none focus-visible:ring-3 focus-visible:ring-[#2a2fff] focus-visible:ring-offset-2 ${
                         isActive
-                          ? 'bg-white dark:bg-slate-800 border-2 border-[#2a2fff] shadow-[0_0_28px_rgba(42,47,255,0.35)] scale-110 z-40'
+                          ? 'bg-blue-50/90 dark:bg-[#1b274b] border-[#2a2fff] shadow-[0_0_28px_rgba(42,47,255,0.35)] scale-110 z-40'
+                          : isEarlier
+                          ? `bg-[#eef2ff] dark:bg-[#2a2fff]/20 border-[#2a2fff] dark:border-[#60a5fa] ${
+                              isHovered ? 'shadow-md scale-105' : 'shadow-xs'
+                            }`
                           : isHovered
-                          ? 'bg-white dark:bg-slate-800 border border-[#2a2fff]/60 shadow-md scale-105'
-                          : 'bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-slate-700 shadow-xs hover:border-slate-300'
+                          ? 'bg-white dark:bg-slate-800 border-[#2a2fff]/60 shadow-md scale-105'
+                          : 'bg-white/95 dark:bg-slate-900/95 border-slate-200 dark:border-slate-700 shadow-xs hover:border-slate-300'
                       }`}
                     >
                       {/* Step Number Pill badge */}
                       <span
-                        className={`absolute -top-2.5 -right-2 px-2 py-0.5 rounded-full text-[10px] font-extrabold shadow-2xs border ${
+                        style={{ transitionDuration: shouldReduceMotion ? '0ms' : '220ms' }}
+                        className={`absolute -top-2 -right-1.5 sm:-top-2.5 sm:-right-2 px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-extrabold shadow-2xs border transition-colors ease-out ${
                           isActive
                             ? 'bg-[#2a2fff] text-white border-[#2a2fff]'
+                            : isEarlier
+                            ? 'bg-[#eef2ff] dark:bg-[#1e2a4a] text-[#2a2fff] dark:text-[#93c5fd] border-[#2a2fff] dark:border-[#60a5fa]/80'
                             : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
                         }`}
                       >
@@ -780,8 +908,8 @@ export function PlatformShowcase() {
                       <Icon
                         name={meta.icon}
                         filled={isActive}
-                        className={`text-[26px] sm:text-[28px] transition-colors duration-200 ${
-                          isActive
+                        className={`text-[21px] sm:text-[26px] md:text-[28px] transition-colors ease-out ${
+                          isActive || isEarlier
                             ? 'text-[#2a2fff] dark:text-[#60a5fa]'
                             : isHovered
                             ? 'text-slate-800 dark:text-slate-200'
@@ -789,13 +917,13 @@ export function PlatformShowcase() {
                         }`}
                       />
 
-                      {/* Subtle mini indicator dot */}
-                      {isActive && (
-                        <motion.span
-                          layoutId="activeDot"
-                          className="w-1.5 h-1.5 rounded-full bg-[#2a2fff] dark:bg-[#60a5fa] mt-0.5"
-                        />
-                      )}
+                      {/* Subtle mini indicator dot (stationary slot so icon never shifts) */}
+                      <span
+                        style={{ transitionDuration: shouldReduceMotion ? '0ms' : '220ms' }}
+                        className={`w-1.5 h-1.5 rounded-full bg-[#2a2fff] dark:bg-[#60a5fa] mt-0.5 transition-opacity ease-out ${
+                          isActive ? 'opacity-100' : 'opacity-0'
+                        }`}
+                      />
                     </button>
                   </div>
                 )
@@ -813,109 +941,114 @@ export function PlatformShowcase() {
           {/* RIGHT: INTERACTIVE DETAIL PANEL (5 COLS)                 */}
           {/* -------------------------------------------------------- */}
           <div className="lg:col-span-5">
-            <div className="bg-white dark:bg-[#111827] rounded-3xl p-6 sm:p-7 md:p-8 border border-slate-200 dark:border-slate-800 shadow-[0_12px_40px_-8px_rgba(42,47,255,0.08)] relative">
+            <div className="bg-white dark:bg-[#111827] rounded-3xl p-6 sm:p-7 md:p-8 border border-slate-200 dark:border-slate-800 shadow-[0_12px_40px_-8px_rgba(42,47,255,0.08)] relative flex flex-col gap-5">
               
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={activeStep}
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -12 }}
-                  transition={{ duration: 0.25, ease: 'easeOut' }}
-                  className="flex flex-col gap-5"
-                >
-                  {/* Top Badges Row */}
-                  <div className="flex flex-wrap items-center justify-between gap-2.5">
-                    <div className="flex items-center gap-2">
-                      <span className="px-3 py-1 rounded-full text-xs font-extrabold bg-[#2a2fff] text-white shadow-2xs">
-                        {t('workflow.stepOf', 'Step')} {currentMeta.num} {t('workflow.totalSteps', 'of 06')}
-                      </span>
-                      <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
-                        {currentStep.tag || 'Workflow Stage'}
-                      </span>
+              {/* Crossfading Content Slot (Stationary Height, Simultaneous Fade) */}
+              <div className="grid grid-cols-1 items-start min-h-[410px] sm:min-h-[390px] lg:min-h-[405px]">
+                <AnimatePresence initial={false}>
+                  <motion.div
+                    key={activeStep}
+                    initial={shouldReduceMotion ? false : { opacity: 0, y: 4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 0, pointerEvents: 'none' }}
+                    transition={shouldReduceMotion ? { duration: 0 } : { duration: 0.28, ease: 'easeOut' }}
+                    className="col-start-1 row-start-1 w-full flex flex-col gap-5 bg-white dark:bg-[#111827]"
+                    style={{ willChange: 'opacity, transform' }}
+                  >
+                    {/* Top Badges Row */}
+                    <div className="flex flex-wrap items-center justify-between gap-2.5">
+                      <div className="flex items-center gap-2">
+                        <span className="px-3 py-1 rounded-full text-xs font-extrabold bg-[#2a2fff] text-white shadow-2xs">
+                          {t('workflow.stepOf', 'Step')} {currentMeta.num} {t('workflow.totalSteps', 'of 06')}
+                        </span>
+                        <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                          {currentStep.tag || 'Workflow Stage'}
+                        </span>
+                      </div>
+
+                      <div className="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
+                        <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                        <span>{t('workflow.connectedPill', 'Single Student File')}</span>
+                      </div>
                     </div>
 
-                    <div className="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
-                      <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                      <span>{t('workflow.connectedPill', 'Single Student File')}</span>
-                    </div>
-                  </div>
-
-                  {/* Step Title & Description */}
-                  <div>
-                    <h3 className="font-[Plus_Jakarta_Sans] text-[24px] sm:text-[28px] font-extrabold text-slate-900 dark:text-white leading-tight mb-2.5">
-                      {currentStep.title}
-                    </h3>
-                    <p className="text-slate-600 dark:text-slate-300 text-[14px] sm:text-[15px] leading-relaxed">
-                      {currentStep.desc}
-                    </p>
-                  </div>
-
-                  {/* Realistic Interface Preview Card */}
-                  <div>
-                    <div className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2 flex items-center gap-1.5">
-                      <Icon name="visibility" className="text-[14px]" />
-                      <span>System Capability Preview</span>
-                    </div>
-                    <StepPreviewMockup stepIndex={activeStep} isKannada={isKannada} />
-                  </div>
-
-                  {/* Navigation Controls: Prev / Next & Progress Dots */}
-                  <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex flex-col gap-4">
-                    
-                    {/* Segmented Quick Step Jump Bar */}
-                    <div className="grid grid-cols-6 gap-1.5">
-                      {STEP_META.map((m, idx) => (
-                        <button
-                          key={idx}
-                          type="button"
-                          onClick={() => setActiveStep(idx)}
-                          className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
-                            activeStep === idx
-                              ? 'bg-[#2a2fff] ring-2 ring-[#2a2fff]/30'
-                              : activeStep > idx
-                              ? 'bg-[#2a2fff]/50 dark:bg-[#2a2fff]/60'
-                              : 'bg-slate-200 dark:bg-slate-700 hover:bg-slate-300'
-                          }`}
-                          aria-label={`Jump to step ${idx + 1}`}
-                        />
-                      ))}
+                    {/* Step Title & Description */}
+                    <div>
+                      <h3 className="font-[Plus_Jakarta_Sans] text-[24px] sm:text-[28px] font-extrabold text-slate-900 dark:text-white leading-tight mb-2.5">
+                        {currentStep.title}
+                      </h3>
+                      <p className="text-slate-600 dark:text-slate-300 text-[14px] sm:text-[15px] leading-relaxed">
+                        {currentStep.desc}
+                      </p>
                     </div>
 
-                    {/* Previous and Next Buttons */}
-                    <div className="flex items-center justify-between gap-3">
-                      <button
-                        type="button"
-                        onClick={() => setActiveStep((prev) => Math.max(0, prev - 1))}
-                        disabled={activeStep === 0}
-                        className={`px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-1.5 transition-all duration-200 cursor-pointer ${
-                          activeStep === 0
-                            ? 'opacity-40 cursor-not-allowed bg-slate-100 dark:bg-slate-800 text-slate-400'
-                            : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700'
-                        }`}
-                      >
-                        <Icon name="arrow_back" className="text-[16px]" />
-                        <span>{t('workflow.prevStep', 'Previous Step')}</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => setActiveStep((prev) => Math.min(5, prev + 1))}
-                        disabled={activeStep === 5}
-                        className={`px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-1.5 transition-all duration-200 cursor-pointer shadow-xs ${
-                          activeStep === 5
-                            ? 'opacity-40 cursor-not-allowed bg-slate-200 dark:bg-slate-800 text-slate-400'
-                            : 'bg-[#2a2fff] hover:bg-[#2227d8] text-white shadow-[#2a2fff]/20'
-                        }`}
-                      >
-                        <span>{t('workflow.nextStep', 'Next Step')}</span>
-                        <Icon name="arrow_forward" className="text-[16px]" />
-                      </button>
+                    {/* Realistic Interface Preview Card */}
+                    <div>
+                      <div className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2 flex items-center gap-1.5">
+                        <Icon name="visibility" className="text-[14px]" />
+                        <span>System Capability Preview</span>
+                      </div>
+                      <StepPreviewMockup stepIndex={activeStep} isKannada={isKannada} />
                     </div>
+                  </motion.div>
+                </AnimatePresence>
+              </div>
 
-                  </div>
-                </motion.div>
-              </AnimatePresence>
+              {/* Navigation Controls: Prev / Next & Progress Dots (Stationary) */}
+              <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex flex-col gap-4">
+                
+                {/* Segmented Quick Step Jump Bar */}
+                <div className="grid grid-cols-6 gap-1.5">
+                  {STEP_META.map((m, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => handleSelectStep(idx)}
+                      style={{ transitionDuration: shouldReduceMotion ? '0ms' : '220ms' }}
+                      className={`h-2 rounded-full transition-all ease-out cursor-pointer ${
+                        activeStep === idx
+                          ? 'bg-[#2a2fff] ring-2 ring-[#2a2fff]/30'
+                          : activeStep > idx
+                          ? 'bg-[#2a2fff]/50 dark:bg-[#2a2fff]/60'
+                          : 'bg-slate-200 dark:bg-slate-700 hover:bg-slate-300'
+                      }`}
+                      aria-label={`Jump to step ${idx + 1}`}
+                    />
+                  ))}
+                </div>
+
+                {/* Previous and Next Buttons */}
+                <div className="flex items-center justify-between gap-3">
+                  <button
+                    type="button"
+                    onClick={handlePrevStep}
+                    disabled={activeStep === 0}
+                    className={`px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-1.5 transition-all duration-200 cursor-pointer ${
+                      activeStep === 0
+                        ? 'opacity-40 cursor-not-allowed bg-slate-100 dark:bg-slate-800 text-slate-400'
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700'
+                    }`}
+                  >
+                    <Icon name="arrow_back" className="text-[16px]" />
+                    <span>{t('workflow.prevStep', 'Previous Step')}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleNextStep}
+                    disabled={activeStep === 5}
+                    className={`px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-1.5 transition-all duration-200 cursor-pointer shadow-xs ${
+                      activeStep === 5
+                        ? 'opacity-40 cursor-not-allowed bg-slate-200 dark:bg-slate-800 text-slate-400'
+                        : 'bg-[#2a2fff] hover:bg-[#2227d8] text-white shadow-[#2a2fff]/20'
+                    }`}
+                  >
+                    <span>{t('workflow.nextStep', 'Next Step')}</span>
+                    <Icon name="arrow_forward" className="text-[16px]" />
+                  </button>
+                </div>
+
+              </div>
 
             </div>
           </div>
@@ -929,20 +1062,24 @@ export function PlatformShowcase() {
           {STEP_META.map((meta, idx) => {
             const step = stepsData[idx] || {}
             const isActive = activeStep === idx
+            const isEarlier = idx < activeStep
 
             return (
               <button
                 key={idx}
                 type="button"
-                onClick={() => setActiveStep(idx)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all duration-200 flex items-center gap-1.5 cursor-pointer border ${
+                onClick={() => handleSelectStep(idx)}
+                style={{ transitionDuration: shouldReduceMotion ? '0ms' : '220ms' }}
+                className={`px-3 py-2 min-h-[40px] rounded-xl text-xs font-bold transition-all ease-out flex items-center gap-1.5 cursor-pointer border ${
                   isActive
                     ? 'bg-[#2a2fff] text-white border-[#2a2fff] shadow-xs'
+                    : isEarlier
+                    ? 'bg-[#eef2ff] dark:bg-[#2a2fff]/20 text-[#2a2fff] dark:text-[#93c5fd] border-[#2a2fff] dark:border-[#60a5fa]/70'
                     : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
                 }`}
               >
-                <span>{meta.num}</span>
-                <span className="max-w-[100px] truncate">{step.title}</span>
+                <span className="shrink-0">{meta.num}</span>
+                <span className="text-left leading-tight">{step.title}</span>
               </button>
             )
           })}

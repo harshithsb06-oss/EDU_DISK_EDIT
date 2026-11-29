@@ -32,12 +32,12 @@ function PhoneMockup({ isKannada, t }) {
           </div>
 
           {/* WhatsApp App Bar */}
-          <div className="bg-[#075e54] dark:bg-[#0c1f1c] px-3.5 py-2.5 flex items-center justify-between shadow-xs border-b border-[#054c44] dark:border-slate-800">
-            <div className="flex items-center gap-2.5">
-              <Icon name="arrow_back" className="text-white text-[18px]" />
+          <div className="bg-[#075e54] dark:bg-[#0c1f1c] px-3 sm:px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-xs border-b border-[#054c44] dark:border-slate-800">
+            <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
+              <Icon name="arrow_back" className="text-white text-[18px] shrink-0" />
               
               {/* EduDisk Avatar with Verified Badge */}
-              <div className="relative w-8 h-8 rounded-full bg-white flex items-center justify-center p-0.5 shadow-xs">
+              <div className="relative w-8 h-8 rounded-full bg-white flex items-center justify-center p-0.5 shadow-xs shrink-0">
                 <svg viewBox="0 0 64 64" className="w-full h-full">
                   <circle cx="32" cy="32" r="30" fill="#0A0D14" />
                   <circle cx="32" cy="32" r="13" fill="#FFFFFF" />
@@ -49,20 +49,20 @@ function PhoneMockup({ isKannada, t }) {
                 </span>
               </div>
 
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1">
                   <p className="text-white text-[13px] font-bold leading-tight truncate">
                     {t('whatsapp.senderName', 'EduDisk Campus')}
                   </p>
-                  <Icon name="verified" filled className="text-[#25D366] text-[13px]" />
+                  <Icon name="verified" filled className="text-[#25D366] text-[13px] shrink-0" />
                 </div>
-                <p className="text-[10px] text-emerald-100/80 leading-tight">
+                <p className="text-[10px] text-emerald-100/80 leading-tight truncate">
                   {t('whatsapp.senderSubtitle', 'Official WhatsApp Business')}
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-2 text-white/80">
+            <div className="flex items-center gap-1.5 sm:gap-2 text-white/80 shrink-0">
               <Icon name="videocam" className="text-[18px]" />
               <Icon name="call" className="text-[16px]" />
               <Icon name="more_vert" className="text-[18px]" />
@@ -388,11 +388,11 @@ export function WhatsAppSection() {
           {/* 1. LEFT PANEL: ABSENCE ALERTS (Mint Green Theme)       */}
           {/* ------------------------------------------------------ */}
           <div
-            className="lg:col-span-4 max-w-[360px] xl:max-w-[380px] w-full lg:justify-self-start rounded-3xl p-6 sm:p-7 md:p-8 bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 shadow-xs hover:border-emerald-500/50 hover:shadow-[0_12px_40px_rgba(16,185,129,0.12)] transition-all duration-200 relative z-10 flex flex-col justify-between"
+            className="lg:col-span-4 max-w-[360px] xl:max-w-[380px] w-full mx-auto lg:mx-0 lg:justify-self-start rounded-3xl p-5 sm:p-7 md:p-8 bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 shadow-xs hover:border-emerald-500/50 hover:shadow-[0_12px_40px_rgba(16,185,129,0.12)] transition-all duration-200 relative z-10 flex flex-col justify-between"
           >
             <div>
               {/* Header: Icon + Category Badge */}
-              <div className="flex items-center justify-between gap-3 mb-4">
+              <div className="flex flex-wrap items-center justify-between gap-2.5 mb-4">
                 <div className="w-12 h-12 rounded-2xl bg-pastel-mint dark:bg-emerald-950/40 border border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
                   <Icon name="event_busy" filled className="text-[26px]" />
                 </div>
@@ -474,11 +474,11 @@ export function WhatsAppSection() {
           {/* 3. RIGHT PANEL: EXAM RESULTS (Lavender & Blue Theme)   */}
           {/* ------------------------------------------------------ */}
           <div
-            className="lg:col-span-4 max-w-[360px] xl:max-w-[380px] w-full lg:justify-self-end rounded-3xl p-6 sm:p-7 md:p-8 bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 shadow-xs hover:border-[#2a2fff]/50 hover:shadow-[0_12px_40px_rgba(42,47,255,0.12)] transition-all duration-200 relative z-10 flex flex-col justify-between"
+            className="lg:col-span-4 max-w-[360px] xl:max-w-[380px] w-full mx-auto lg:mx-0 lg:justify-self-end rounded-3xl p-5 sm:p-7 md:p-8 bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-800 shadow-xs hover:border-[#2a2fff]/50 hover:shadow-[0_12px_40px_rgba(42,47,255,0.12)] transition-all duration-200 relative z-10 flex flex-col justify-between"
           >
             <div>
               {/* Header: Icon + Category Badge */}
-              <div className="flex items-center justify-between gap-3 mb-4">
+              <div className="flex flex-wrap items-center justify-between gap-2.5 mb-4">
                 <div className="w-12 h-12 rounded-2xl bg-pastel-lavender dark:bg-purple-950/40 border border-[#2a2fff]/30 flex items-center justify-center text-[#2a2fff] dark:text-[#93c5fd]">
                   <Icon name="assignment" filled className="text-[26px]" />
                 </div>
@@ -535,13 +535,13 @@ export function WhatsAppSection() {
         {/* ======================================================== */}
         {/* COMPLIANCE & PROTOCOL BADGE FOOTER                       */}
         {/* ======================================================== */}
-        <div className="mt-12 pt-6 border-t border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
-          <div className="flex items-center gap-2">
-            <Icon name="verified_user" className="text-emerald-500 text-[18px]" />
+        <div className="mt-12 pt-6 border-t border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400 text-center sm:text-left">
+          <div className="flex items-center justify-center sm:justify-start gap-2">
+            <Icon name="verified_user" className="text-emerald-500 text-[18px] shrink-0" />
             <span>{t('whatsapp.officialCompliance', 'Compliant with TRAI / Meta WhatsApp Business Messaging guidelines')}</span>
           </div>
 
-          <div className="flex items-center gap-3 font-semibold text-slate-600 dark:text-slate-300">
+          <div className="flex flex-wrap items-center justify-center sm:justify-end gap-x-3 gap-y-1.5 font-semibold text-slate-600 dark:text-slate-300">
             <span>• MSG91 Enterprise Gateway</span>
             <span>• 99.8% Verified Delivery</span>
             <span>• Zero Parent Logins</span>

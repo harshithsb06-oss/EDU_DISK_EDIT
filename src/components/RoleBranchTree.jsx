@@ -282,9 +282,15 @@ export function RoleBranchTree() {
     },
   ], [isKannada])
 
-  // Selected feature node for detail panel
-  const [selectedFeature, setSelectedFeature] = useState(roleTreeData[0].features[0])
-  const [activeRoleForFeature, setActiveRoleForFeature] = useState(roleTreeData[0])
+  // Selected feature node for detail panel (stored by ID so EN/KN switches stay synced)
+  const [selectedRoleId, setSelectedRoleId] = useState(roleTreeData[0].id)
+  const [selectedFeatureId, setSelectedFeatureId] = useState(roleTreeData[0].features[0].id)
+
+  const activeRoleForFeature =
+    roleTreeData.find((role) => role.id === selectedRoleId) || roleTreeData[0]
+  const selectedFeature =
+    activeRoleForFeature.features.find((feat) => feat.id === selectedFeatureId) ||
+    activeRoleForFeature.features[0]
 
   const allExpanded = expandedRoles.admin && expandedRoles.staff && expandedRoles.parents
   const allCollapsed = !expandedRoles.admin && !expandedRoles.staff && !expandedRoles.parents
@@ -295,8 +301,8 @@ export function RoleBranchTree() {
       if (willBeOpen) {
         const r = roleTreeData.find((x) => x.id === roleId)
         if (r && r.features.length > 0) {
-          setSelectedFeature(r.features[0])
-          setActiveRoleForFeature(r)
+          setSelectedRoleId(r.id)
+          setSelectedFeatureId(r.features[0].id)
         }
       }
       return {
@@ -325,10 +331,10 @@ export function RoleBranchTree() {
           </span>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={expandAll}
-            className={`text-[12px] font-bold px-3 py-1.5 rounded-xl transition-all cursor-pointer ${
+            className={`text-[12px] font-bold px-3.5 py-2 sm:py-1.5 min-h-[40px] sm:min-h-[36px] rounded-xl transition-all cursor-pointer ${
               allExpanded
                 ? 'bg-[#2a2fff] text-white shadow-xs'
                 : 'text-slate-700 dark:text-slate-300 hover:text-[#2a2fff] bg-slate-100 dark:bg-slate-800 hover:bg-pastel-blue dark:hover:bg-slate-700'
@@ -340,7 +346,7 @@ export function RoleBranchTree() {
           </button>
           <button
             onClick={collapseAll}
-            className={`text-[12px] font-bold px-3 py-1.5 rounded-xl transition-all cursor-pointer ${
+            className={`text-[12px] font-bold px-3.5 py-2 sm:py-1.5 min-h-[40px] sm:min-h-[36px] rounded-xl transition-all cursor-pointer ${
               allCollapsed
                 ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-xs'
                 : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700'
@@ -459,8 +465,8 @@ export function RoleBranchTree() {
                               animate={{ opacity: 1, x: 0 }}
                               transition={{ delay: fidx * 0.04 }}
                               onClick={() => {
-                                setSelectedFeature(feat)
-                                setActiveRoleForFeature(role)
+                                setSelectedRoleId(role.id)
+                                setSelectedFeatureId(feat.id)
                               }}
                               className={`w-full p-2.5 rounded-xl text-left border transition-all cursor-pointer flex items-center justify-between gap-2 ${
                                 isSelected
@@ -519,18 +525,19 @@ export function RoleBranchTree() {
               >
                 <button
                   onClick={() => toggleRole(role.id)}
-                  className="w-full p-4 text-left flex items-center justify-between cursor-pointer"
+                  aria-expanded={isExpanded}
+                  className="w-full p-4 min-h-[56px] text-left flex items-center justify-between gap-3 cursor-pointer"
                 >
-                  <div className="flex items-center gap-3">
-                    <span className={`w-9 h-9 rounded-xl flex items-center justify-center border ${role.theme.iconBg}`}>
+                  <div className="flex items-center gap-3 min-w-0 flex-1">
+                    <span className={`w-9 h-9 rounded-xl flex items-center justify-center border shrink-0 ${role.theme.iconBg}`}>
                       <Icon name={role.icon} filled className="text-[20px]" />
                     </span>
-                    <div>
-                      <h4 className="font-bold text-[15px] text-slate-900 dark:text-white">{role.name}</h4>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400">{role.sublabel} · {role.badge}</p>
+                    <div className="min-w-0">
+                      <h4 className="font-bold text-[15px] text-slate-900 dark:text-white leading-snug">{role.name}</h4>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">{role.sublabel} · {role.badge}</p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 shrink-0">
                     <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${role.theme.badge}`}>
                       {role.features.length}
                     </span>
@@ -544,39 +551,45 @@ export function RoleBranchTree() {
                       initial={{ height: 0, opacity: 0 }}
                       animate={{ height: 'auto', opacity: 1 }}
                       exit={{ height: 0, opacity: 0 }}
-                      className="border-t border-slate-100 dark:border-slate-800 p-3 bg-slate-50/70 dark:bg-slate-900/50 flex flex-col gap-2"
+                      className="border-t border-slate-100 dark:border-slate-800 p-3 bg-slate-50/70 dark:bg-slate-900/50"
                     >
-                      {role.features.map((feat) => {
-                        const isSelected = selectedFeature?.id === feat.id
+                      <div
+                        className="pl-3 sm:pl-4 ml-3 border-l-2 flex flex-col gap-2"
+                        style={{ borderColor: role.theme.lineColor }}
+                      >
+                        {role.features.map((feat) => {
+                          const isSelected = selectedFeature?.id === feat.id
 
-                        return (
-                          <button
-                            key={feat.id}
-                            onClick={() => {
-                              setSelectedFeature(feat)
-                              setActiveRoleForFeature(role)
-                            }}
-                            className={`w-full p-3 rounded-xl text-left border transition-all cursor-pointer ${
-                              isSelected
-                                ? 'bg-white dark:bg-slate-800 shadow-xs border-[#2a2fff]'
-                                : 'bg-white/90 dark:bg-slate-800/60 border-slate-200/80 dark:border-slate-700 text-slate-700 dark:text-slate-300'
-                            }`}
-                          >
-                            <div className="flex items-center justify-between mb-1">
-                              <span className="font-bold text-[13px] text-slate-900 dark:text-white flex items-center gap-1.5">
-                                <Icon name={feat.icon} className={`text-[16px] ${role.theme.accent}`} />
-                                {feat.title}
-                              </span>
-                              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
-                                {feat.tag}
-                              </span>
-                            </div>
-                            <p className="text-[12px] text-slate-500 dark:text-slate-400 leading-snug">
-                              {feat.desc}
-                            </p>
-                          </button>
-                        )
-                      })}
+                          return (
+                            <button
+                              key={feat.id}
+                              onClick={() => {
+                                setSelectedRoleId(role.id)
+                                setSelectedFeatureId(feat.id)
+                              }}
+                              aria-pressed={isSelected}
+                              className={`w-full p-3 min-h-[48px] rounded-xl text-left border transition-all cursor-pointer ${
+                                isSelected
+                                  ? 'bg-white dark:bg-slate-800 shadow-xs border-[#2a2fff]'
+                                  : 'bg-white/90 dark:bg-slate-800/60 border-slate-200/80 dark:border-slate-700 text-slate-700 dark:text-slate-300'
+                              }`}
+                            >
+                              <div className="flex flex-wrap items-center justify-between gap-1.5 mb-1">
+                                <span className="font-bold text-[13px] text-slate-900 dark:text-white flex items-center gap-1.5 min-w-0">
+                                  <Icon name={feat.icon} className={`text-[16px] shrink-0 ${role.theme.accent}`} />
+                                  <span>{feat.title}</span>
+                                </span>
+                                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 shrink-0">
+                                  {feat.tag}
+                                </span>
+                              </div>
+                              <p className="text-[12px] text-slate-500 dark:text-slate-400 leading-snug">
+                                {feat.desc}
+                              </p>
+                            </button>
+                          )
+                        })}
+                      </div>
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -593,15 +606,15 @@ export function RoleBranchTree() {
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.2 }}
-          className="bg-white dark:bg-[#111827] rounded-3xl p-6 sm:p-7 border border-slate-200 dark:border-slate-800 shadow-[0_6px_24px_rgba(42,47,255,0.06)]"
+          className="bg-white dark:bg-[#111827] rounded-3xl p-5 sm:p-7 border border-slate-200 dark:border-slate-800 shadow-[0_6px_24px_rgba(42,47,255,0.06)]"
         >
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800 mb-4">
-            <div className="flex items-center gap-3">
-              <span className={`w-11 h-11 rounded-2xl flex items-center justify-center border ${activeRoleForFeature.theme.iconBg}`}>
+            <div className="flex items-center gap-3 min-w-0">
+              <span className={`w-11 h-11 rounded-2xl flex items-center justify-center border shrink-0 ${activeRoleForFeature.theme.iconBg}`}>
                 <Icon name={selectedFeature.icon} filled className="text-[24px]" />
               </span>
-              <div>
-                <div className="flex items-center gap-2">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
                   <h4 className="font-[Plus_Jakarta_Sans] text-[18px] sm:text-[20px] font-bold text-slate-900 dark:text-white">
                     {selectedFeature.title}
                   </h4>

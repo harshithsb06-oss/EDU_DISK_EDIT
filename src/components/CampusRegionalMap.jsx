@@ -59,8 +59,8 @@ export function CampusRegionalMap() {
         <div className="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-[#2a2fff]/10 dark:bg-[#2a2fff]/20 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute bottom-0 left-1/3 -mb-12 w-48 h-48 bg-pastel-mint/60 dark:bg-emerald-500/10 rounded-full blur-2xl pointer-events-none" />
 
-        <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-          <div className="flex items-center gap-5 sm:gap-6">
+        <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-5 sm:gap-6">
+          <div className="flex flex-wrap sm:flex-nowrap items-center gap-4 sm:gap-6">
             {/* Big Bold Animated Counter */}
             <div className="flex items-baseline gap-1">
               <span className="font-[Plus_Jakarta_Sans] text-[48px] sm:text-[62px] md:text-[72px] font-extrabold tracking-tight text-[#2a2fff] dark:text-[#60a5fa] leading-none drop-shadow-2xs">
@@ -91,7 +91,7 @@ export function CampusRegionalMap() {
             {selectedId && (
               <button
                 onClick={() => setSelectedId(null)}
-                className="px-3 py-1.5 rounded-xl text-[12px] font-bold transition-all duration-200 cursor-pointer flex items-center gap-1.5 bg-pastel-blue dark:bg-[#2a2fff]/20 text-[#2a2fff] dark:text-[#93c5fd] border border-[#2a2fff]/30 hover:bg-[#2a2fff]/15 shadow-2xs shrink-0"
+                className="px-3 py-2 sm:py-1.5 min-h-[40px] sm:min-h-[36px] rounded-xl text-[12px] font-bold transition-all duration-200 cursor-pointer flex items-center gap-1.5 bg-pastel-blue dark:bg-[#2a2fff]/20 text-[#2a2fff] dark:text-[#93c5fd] border border-[#2a2fff]/30 hover:bg-[#2a2fff]/15 shadow-2xs shrink-0"
                 aria-label={isKannada ? 'ಎಲ್ಲಾ ಪ್ರದೇಶಗಳನ್ನು ತೋರಿಸಿ' : 'Show all locations'}
               >
                 <Icon name="refresh" className="text-[14px]" />
@@ -104,7 +104,7 @@ export function CampusRegionalMap() {
                 <button
                   key={loc.id}
                   onClick={() => setSelectedId(isSelected ? null : loc.id)}
-                  className={`px-3 py-1.5 rounded-xl text-[12px] font-bold transition-all duration-200 cursor-pointer flex items-center gap-1.5 border whitespace-nowrap ${
+                  className={`px-3 py-2 sm:py-1.5 min-h-[40px] sm:min-h-[36px] rounded-xl text-[12px] font-bold transition-all duration-200 cursor-pointer flex items-center gap-1.5 border whitespace-nowrap ${
                     isSelected
                       ? 'bg-[#2a2fff] text-white border-[#2a2fff] shadow-sm'
                       : 'bg-white/80 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-[#2a2fff]/40 dark:hover:border-[#2a2fff]/60'
@@ -142,7 +142,7 @@ export function CampusRegionalMap() {
           <div className="absolute bottom-0 left-0 w-72 h-72 bg-pastel-lavender/40 dark:bg-purple-900/10 rounded-full blur-3xl -z-10 pointer-events-none" />
 
           {/* Map Header Status & Instructions */}
-          <div className="flex items-center justify-between pb-3 mb-2 border-b border-slate-100 dark:border-slate-800">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-2 border-b border-slate-100 dark:border-slate-800">
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
               <span className="text-[12px] font-bold text-slate-800 dark:text-slate-200 tracking-wide uppercase">
@@ -484,8 +484,8 @@ export function CampusRegionalMap() {
             </svg>
 
             {/* Corner Status & Overview Reset Badge */}
-            <div className="absolute bottom-3 right-3 flex items-center gap-1.5 bg-white/95 dark:bg-[#111827]/95 backdrop-blur-md px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs">
-              <span className="text-[11px] font-bold text-slate-700 dark:text-slate-300">
+            <div className="absolute bottom-2.5 right-2.5 sm:bottom-3 sm:right-3 max-w-[calc(100%-20px)] flex items-center gap-1.5 bg-white/95 dark:bg-[#111827]/95 backdrop-blur-md px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs">
+              <span className="text-[10px] sm:text-[11px] font-bold text-slate-700 dark:text-slate-300 truncate">
                 {activeLocation
                   ? formatSummary(activeLocation)
                   : `${isKannada ? 'ಪ್ರಾದೇಶಿಕ ನೋಟ' : 'Regional Overview'} (20 ${isKannada ? 'ಸಂಸ್ಥೆಗಳು' : 'Institutions'})`}
@@ -493,7 +493,7 @@ export function CampusRegionalMap() {
               {selectedId && (
                 <button
                   onClick={() => setSelectedId(null)}
-                  className="text-[#2a2fff] dark:text-[#60a5fa] hover:opacity-80 ml-1 cursor-pointer font-bold text-[12px] px-1 rounded-sm"
+                  className="text-[#2a2fff] dark:text-[#60a5fa] hover:opacity-80 ml-0.5 cursor-pointer font-bold text-[12px] w-7 h-7 inline-flex items-center justify-center rounded-lg shrink-0"
                   aria-label="Show all locations"
                 >
                   ✕
@@ -572,10 +572,10 @@ export function CampusRegionalMap() {
                   </p>
 
                   {/* Actions: Show all locations + Request Demo */}
-                  <div className="pt-5 mt-5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+                  <div className="pt-5 mt-5 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
                     <button
                       onClick={() => setSelectedId(null)}
-                      className="text-[12px] font-bold text-slate-700 dark:text-slate-300 hover:text-[#2a2fff] dark:hover:text-[#60a5fa] flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                      className="text-[12px] font-bold text-slate-700 dark:text-slate-300 hover:text-[#2a2fff] dark:hover:text-[#60a5fa] inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                     >
                       <Icon name="arrow_back" className="text-[15px]" />
                       <span>{isKannada ? 'ಎಲ್ಲಾ ಪ್ರದೇಶಗಳನ್ನು ತೋರಿಸಿ' : 'Show all locations'}</span>
@@ -583,7 +583,7 @@ export function CampusRegionalMap() {
 
                     <a
                       href="#contact"
-                      className="btn-primary px-4 py-2 rounded-xl text-[12px] font-bold shadow-xs flex items-center gap-1.5"
+                      className="btn-primary px-4 py-2.5 min-h-[44px] rounded-xl text-[12px] font-bold shadow-xs inline-flex items-center justify-center gap-1.5"
                     >
                       <span>{isKannada ? 'ಡೆಮೊ ಬುಕ್ ಮಾಡಿ' : 'Book Demo'}</span>
                       <Icon name="arrow_forward" className="text-[14px]" />

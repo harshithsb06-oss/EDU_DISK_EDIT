@@ -225,27 +225,27 @@ export function ProductDemoMonitor() {
       </div>
 
       {/* FLOATING CHIP 1: WhatsApp Parent Notification */}
-      <div className="absolute -top-3 -left-3 sm:-left-4 z-30 bg-white/95 backdrop-blur-md p-2.5 sm:p-3 rounded-2xl shadow-lg border border-slate-100 animate-float flex items-center gap-2.5">
-        <div className="w-8 h-8 rounded-xl bg-pastel-mint text-mint-text flex items-center justify-center">
-          <Icon name="chat" filled className="text-[18px]" />
+      <div className="absolute -top-3 left-0 sm:-left-4 z-30 bg-white/95 backdrop-blur-md p-2 sm:p-3 rounded-2xl shadow-lg border border-slate-100 animate-float flex items-center gap-2 sm:gap-2.5 max-w-[195px] sm:max-w-none">
+        <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-pastel-mint text-mint-text flex items-center justify-center shrink-0">
+          <Icon name="chat" filled className="text-[16px] sm:text-[18px]" />
         </div>
-        <div>
+        <div className="min-w-0">
           <div className="flex items-center gap-1">
-            <p className="font-bold text-slate-800 text-[12px]">WhatsApp Alerts</p>
-            <Icon name="check_circle" filled className="text-emerald-500 text-[14px]" />
+            <p className="font-bold text-slate-800 text-[11px] sm:text-[12px] truncate">WhatsApp Alerts</p>
+            <Icon name="check_circle" filled className="text-emerald-500 text-[13px] sm:text-[14px] shrink-0" />
           </div>
-          <p className="text-[10px] text-slate-500">Instant parent delivery</p>
+          <p className="text-[9.5px] sm:text-[10px] text-slate-500 truncate">Instant parent delivery</p>
         </div>
       </div>
 
       {/* FLOATING CHIP 2: Admin + Staff Dual Portals */}
-      <div className="absolute -bottom-2 -right-2 sm:-right-4 z-30 bg-white/95 backdrop-blur-md p-2.5 sm:p-3 rounded-2xl shadow-lg border border-slate-100 animate-float-delayed flex items-center gap-2.5">
-        <div className="w-8 h-8 rounded-xl bg-pastel-blue text-primary flex items-center justify-center">
-          <Icon name="groups" className="text-[18px]" />
+      <div className="absolute -bottom-2 right-0 sm:-right-4 z-30 bg-white/95 backdrop-blur-md p-2 sm:p-3 rounded-2xl shadow-lg border border-slate-100 animate-float-delayed flex items-center gap-2 sm:gap-2.5 max-w-[195px] sm:max-w-none">
+        <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-pastel-blue text-primary flex items-center justify-center shrink-0">
+          <Icon name="groups" className="text-[16px] sm:text-[18px]" />
         </div>
-        <div>
-          <p className="text-[10px] text-slate-400 leading-tight">Dual Portals</p>
-          <p className="font-bold text-primary text-[13px] leading-tight">Admin &amp; Staff PWA</p>
+        <div className="min-w-0">
+          <p className="text-[9.5px] sm:text-[10px] text-slate-400 leading-tight truncate">Dual Portals</p>
+          <p className="font-bold text-primary text-[11.5px] sm:text-[13px] leading-tight truncate">Admin &amp; Staff PWA</p>
         </div>
       </div>
     </div>

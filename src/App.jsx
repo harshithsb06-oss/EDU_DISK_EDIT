@@ -3,6 +3,7 @@ import { LanguageProvider } from './context/LanguageContext'
 import { Navbar } from './components/Navbar'
 import { HeroSection } from './components/HeroSection'
 import { FeaturesGrid } from './components/FeaturesGrid'
+import { CampusOperationsSection } from './components/CampusOperationsSection'
 import { ModuleTabs } from './components/ModuleTabs'
 import { PlatformShowcase } from './components/PlatformShowcase'
 import { WhatsAppSection } from './components/WhatsAppSection'
@@ -23,6 +24,7 @@ export default function App() {
         <main className="pt-20">
           <HeroSection />
           <FeaturesGrid />
+          <CampusOperationsSection />
           <ModuleTabs />
           <PlatformShowcase />
           <WhatsAppSection />

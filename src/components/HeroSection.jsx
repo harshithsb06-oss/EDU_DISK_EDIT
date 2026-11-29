@@ -66,8 +66,8 @@ export function HeroSection() {
             <div className="text-center lg:text-left">
               
               {/* Pill Badge */}
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 mb-6 bg-gradient-to-r from-pastel-blue via-pastel-lavender to-pastel-mint dark:from-[#2a2fff]/20 dark:via-purple-900/20 dark:to-emerald-900/20 rounded-full border border-[#2a2fff]/20 dark:border-[#2a2fff]/35 shadow-2xs">
-                <span className="w-2 h-2 rounded-full bg-[#2a2fff] dark:bg-[#60a5fa] animate-pulse" />
+              <div className="inline-flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-1.5 mb-6 max-w-full bg-gradient-to-r from-pastel-blue via-pastel-lavender to-pastel-mint dark:from-[#2a2fff]/20 dark:via-purple-900/20 dark:to-emerald-900/20 rounded-full border border-[#2a2fff]/20 dark:border-[#2a2fff]/35 shadow-2xs text-center">
+                <span className="w-2 h-2 rounded-full bg-[#2a2fff] dark:bg-[#60a5fa] animate-pulse shrink-0" />
                 <span className="font-[Inter] text-[12px] md:text-[13px] font-bold text-slate-700 dark:text-slate-200 tracking-wide">
                   {t('hero.badge', 'Trusted by 20+ Leading Educational Institutions')}
                 </span>
@@ -77,13 +77,13 @@ export function HeroSection() {
               </div>
 
               {/* Main Headline */}
-              <h1 className="font-[Plus_Jakarta_Sans] text-[34px] sm:text-[46px] md:text-[52px] xl:text-[56px] font-extrabold leading-[1.12] tracking-[-0.03em] text-slate-900 dark:text-white mb-6">
+              <h1 className="font-[Plus_Jakarta_Sans] text-[28px] min-[375px]:text-[32px] sm:text-[46px] md:text-[52px] xl:text-[56px] font-extrabold leading-[1.15] tracking-[-0.025em] text-slate-900 dark:text-white mb-5 sm:mb-6 break-words">
                 {t('hero.headlineStart', 'One Smart ERP for')}{' '}
                 <span className="gradient-text">{t('hero.headlineAccent', 'Modern Campuses')}</span>
               </h1>
 
               {/* Description */}
-              <p className="text-slate-600 dark:text-slate-300 font-[Inter] text-[16px] md:text-[17px] leading-[1.65] mb-8 max-w-[540px] mx-auto lg:mx-0">
+              <p className="text-slate-600 dark:text-slate-300 font-[Inter] text-[15px] sm:text-[16px] md:text-[17px] leading-[1.65] mb-7 sm:mb-8 max-w-[540px] mx-auto lg:mx-0">
                 {t(
                   'hero.subheadline',
                   'Unified student management, slot-based attendance, examinations, fee collection, and instant WhatsApp alerts — tailored for Schools, PU Colleges, B.Ed, and Degree Institutions.'
@@ -94,14 +94,14 @@ export function HeroSection() {
               <div className="flex flex-col sm:flex-row gap-3.5 justify-center lg:justify-start mb-8">
                 <a
                   href="#contact"
-                  className="btn-primary text-white px-7 py-3.5 rounded-xl font-[Plus_Jakarta_Sans] text-[15px] sm:text-[16px] font-bold flex items-center justify-center gap-2 shadow-md shadow-[#2a2fff]/25"
+                  className="btn-primary text-white min-h-[48px] px-7 py-3.5 rounded-xl font-[Plus_Jakarta_Sans] text-[15px] sm:text-[16px] font-bold flex items-center justify-center gap-2 shadow-md shadow-[#2a2fff]/25"
                 >
                   <span>{t('hero.bookDemoBtn', 'Book Live Campus Demo')}</span>
                   <Icon name="arrow_forward" className="text-[18px]" />
                 </a>
                 <a
                   href="#institutions"
-                  className="btn-secondary px-6 py-3.5 rounded-xl text-[14px] font-semibold flex items-center justify-center gap-2 group"
+                  className="btn-secondary min-h-[48px] px-6 py-3.5 rounded-xl text-[14px] font-semibold flex items-center justify-center gap-2 group"
                 >
                   <Icon name="account_balance" className="text-[#2a2fff] dark:text-[#60a5fa] text-[20px] group-hover:scale-110 transition-transform" />
                   <span>{isKannada ? 'ನಮ್ಮ ೨೦ ಸಂಸ್ಥೆಗಳು' : 'Explore 20 Campuses'}</span>

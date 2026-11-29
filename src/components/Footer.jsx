@@ -63,7 +63,7 @@ export function Footer() {
                 {companyLinks.map((link) => (
                   <a
                     key={link.label}
-                    className="text-slate-600 dark:text-slate-300 hover:text-[#2a2fff] dark:hover:text-[#60a5fa] text-[14px] font-medium transition-colors"
+                    className="inline-flex items-center min-h-[44px] sm:min-h-0 py-1 sm:py-0 text-slate-600 dark:text-slate-300 hover:text-[#2a2fff] dark:hover:text-[#60a5fa] text-[14px] font-medium transition-colors"
                     href={link.href}
                   >
                     {link.label}

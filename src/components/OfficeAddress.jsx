@@ -40,7 +40,7 @@ export function OfficeAddress({ className = '', showMapsLink = true }) {
               href={mapsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 mt-2.5 text-[#2a2fff] dark:text-[#60a5fa] text-[13px] font-bold hover:underline"
+              className="inline-flex items-center gap-1.5 mt-2.5 min-h-[44px] sm:min-h-0 py-1.5 sm:py-0 text-[#2a2fff] dark:text-[#60a5fa] text-[13px] font-bold hover:underline"
             >
               <span>{isKannada ? 'ಗೂಗಲ್ ಮ್ಯಾಪ್ಸ್‌ನಲ್ಲಿ ನೋಡಿ' : 'Open in Google Maps'}</span>
               <Icon name="open_in_new" className="text-[14px]" />

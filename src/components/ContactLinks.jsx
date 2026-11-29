@@ -10,7 +10,7 @@ export function ContactLinks({ className = '', showPhone = true, compact = false
             href={whatsappUrl(contact.whatsapp, 'Hi EduDisk, I would like to enquire about the ERP.')}
             target="_blank"
             rel="noopener noreferrer"
-            className={`group flex items-center gap-3 transition-all ${
+            className={`group flex items-center gap-3 min-h-[44px] sm:min-h-0 py-1.5 sm:py-0 transition-all ${
               compact
                 ? 'text-slate-600 dark:text-slate-300 hover:text-[#2a2fff] dark:hover:text-[#60a5fa]'
                 : 'bg-white dark:bg-slate-800 rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-700 shadow-xs hover:border-emerald-300 dark:hover:border-emerald-500 hover:shadow-md'
