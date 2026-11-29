@@ -8,26 +8,59 @@ export function ProductDemoMonitor() {
   const [videoError, setVideoError] = useState(false)
   const [activeTab, setActiveTab] = useState('dashboard') // for interactive / fallback mode
 
+  const baseUrl = import.meta.env.BASE_URL || './'
+  const cleanBase = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`
+  const videoSrc = `${cleanBase}edudisk-demo.webm`
+  const posterSrc = `${cleanBase}edudisk-demo-poster.png`
+
   useEffect(() => {
-    // Attempt playback when mounted
-    if (videoRef.current) {
-      videoRef.current.play().then(() => {
+    const video = videoRef.current
+    if (!video) return
+
+    // Set DOM properties required by browser autoplay policies
+    video.defaultMuted = true
+    video.muted = true
+    video.playsInline = true
+
+    const attemptAutoplay = () => {
+      video.play().then(() => {
         setIsPlaying(true)
       }).catch((err) => {
-        console.warn('Video autoplay prevented or unavailable:', err)
-        // Fallback gracefully to interactive animation or poster
-        setVideoError(true)
+        // Autoplay policy prevented playback, keep video mounted and await user interaction
+        console.info('Autoplay waiting for user gesture:', err)
+        setIsPlaying(false)
       })
+    }
+
+    // Try starting playback
+    attemptAutoplay()
+
+    // Resume video playback on first user interaction anywhere
+    const handleFirstInteraction = () => {
+      if (video && video.paused) {
+        video.play().then(() => setIsPlaying(true)).catch(() => {})
+      }
+    }
+
+    window.addEventListener('click', handleFirstInteraction, { once: true })
+    window.addEventListener('touchstart', handleFirstInteraction, { once: true })
+    window.addEventListener('scroll', handleFirstInteraction, { once: true })
+
+    return () => {
+      window.removeEventListener('click', handleFirstInteraction)
+      window.removeEventListener('touchstart', handleFirstInteraction)
+      window.removeEventListener('scroll', handleFirstInteraction)
     }
   }, [])
 
-  const togglePlay = () => {
-    if (videoRef.current) {
-      if (videoRef.current.paused) {
-        videoRef.current.play()
-        setIsPlaying(true)
+  const togglePlay = (e) => {
+    if (e) e.stopPropagation()
+    const video = videoRef.current
+    if (video) {
+      if (video.paused) {
+        video.play().then(() => setIsPlaying(true)).catch(() => {})
       } else {
-        videoRef.current.pause()
+        video.pause()
         setIsPlaying(false)
       }
     }
@@ -55,25 +88,40 @@ export function ProductDemoMonitor() {
             
             {/* 1. SEAMLESS LOOPING VIDEO */}
             {!videoError ? (
-              <video
-                ref={videoRef}
-                autoPlay
-                muted
-                loop
-                playsInline
-                poster="/edudisk-demo-poster.png"
-                className="w-full h-full object-cover rounded-[16px]"
-                onPlaying={() => setIsPlaying(true)}
-                onError={() => setVideoError(true)}
-              >
-                <source src="/edudisk-demo.webm" type="video/webm" />
-                {/* Fallback to poster image */}
-                <img
-                  src="/edudisk-demo-poster.png"
-                  alt="EduDisk School ERP Dashboard"
-                  className="w-full h-full object-cover"
-                />
-              </video>
+              <div className="relative w-full h-full cursor-pointer" onClick={togglePlay}>
+                <video
+                  ref={videoRef}
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  poster={posterSrc}
+                  className="w-full h-full object-cover rounded-[16px]"
+                  onPlaying={() => setIsPlaying(true)}
+                  onPause={() => setIsPlaying(false)}
+                >
+                  <source src={videoSrc} type="video/webm" />
+                  {/* Fallback to poster image */}
+                  <img
+                    src={posterSrc}
+                    alt="EduDisk School ERP Dashboard"
+                    className="w-full h-full object-cover"
+                  />
+                </video>
+
+                {/* Center Play Button Overlay if paused */}
+                {!isPlaying && (
+                  <div className="absolute inset-0 flex items-center justify-center bg-black/20 backdrop-blur-[2px] transition-all duration-300">
+                    <button
+                      onClick={togglePlay}
+                      className="w-14 h-14 rounded-full bg-white/95 text-primary shadow-xl flex items-center justify-center hover:scale-110 active:scale-95 transition-transform cursor-pointer"
+                      aria-label="Play demo video"
+                    >
+                      <Icon name="play_arrow" className="text-[28px] ml-0.5" />
+                    </button>
+                  </div>
+                )}
+              </div>
             ) : (
               /* 2. HIGH-DEFINITION INTERACTIVE / FALLBACK PRODUCT DEMO */
               <div className="w-full h-full flex flex-col bg-white">
