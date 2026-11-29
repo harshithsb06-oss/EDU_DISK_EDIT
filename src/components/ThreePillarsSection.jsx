@@ -481,6 +481,97 @@ export function ThreePillarsSection() {
           )
         })}
       </div>
+
+      {/* ======================================================== */}
+      {/* 3. ADDITIONAL CAMPUS SERVICES COMPACT PANEL              */}
+      {/* ======================================================== */}
+      <div className="bg-white/95 dark:bg-[#111827]/95 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-[0_4px_24px_-4px_rgba(42,47,255,0.06)]">
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-6 pb-5 border-b border-slate-100 dark:border-slate-800">
+          <div>
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-pastel-blue dark:bg-[#2a2fff]/20 text-[#2a2fff] dark:text-[#93c5fd] text-[11px] font-extrabold uppercase tracking-wider mb-1.5 border border-[#2a2fff]/20">
+              <Icon name="more_horiz" className="text-[14px]" />
+              <span>{t('additionalServices.badge', 'Extended Operations')}</span>
+            </div>
+            <h3 className="font-[Plus_Jakarta_Sans] text-[20px] sm:text-[22px] font-extrabold text-slate-900 dark:text-white leading-tight">
+              {t('additionalServices.title', 'Additional Campus Services')}
+            </h3>
+            <p className="text-[13px] sm:text-[14px] text-slate-600 dark:text-slate-300 mt-1 max-w-[660px]">
+              {t('additionalServices.subtitle', 'Specialized institutional tools extending daily campus operations beyond core classroom workflows.')}
+            </p>
+          </div>
+          <a
+            href="#contact"
+            className="text-[12.5px] font-bold text-[#2a2fff] dark:text-[#60a5fa] hover:underline flex items-center gap-1 bg-pastel-blue/60 dark:bg-[#2a2fff]/15 px-3.5 py-2 rounded-xl border border-[#2a2fff]/25 shrink-0"
+          >
+            <span>{isKannada ? 'ಕಸ್ಟಮ್ ಸೌಲಭ್ಯ ವಿಚಾರಿಸಿ' : 'Enquire About Services'}</span>
+            <Icon name="arrow_forward" className="text-[14px]" />
+          </a>
+        </div>
+
+        {/* 4 Specialized Services Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {[
+            {
+              id: 'transport',
+              title: t('additionalServices.transportTitle', 'Bus Transport & Diesel Tracking'),
+              desc: t('additionalServices.transportDesc', 'Track diesel usage for each institution bus, keeping fuel consumption and vehicle mileage accounted for.'),
+              icon: 'directions_bus',
+              tag: isKannada ? 'ವಾಹನ ನಿರ್ವಹಣೆ' : 'Transport',
+              bg: 'bg-pastel-peach dark:bg-amber-900/25',
+              color: 'text-amber-700 dark:text-amber-300',
+            },
+            {
+              id: 'staff-admin',
+              title: t('additionalServices.staffAdminTitle', 'Staff Administration & Payroll'),
+              desc: t('additionalServices.staffAdminDesc', 'On-site staff attendance through face recognition, salary management, issuing salary slips, leave tracking, and leave approvals.'),
+              icon: 'badge',
+              tag: isKannada ? 'ಸಿಬ್ಬಂದಿ & ವೇತನ' : 'HR & Payroll',
+              bg: 'bg-pastel-blue dark:bg-[#2a2fff]/20',
+              color: 'text-[#2a2fff] dark:text-[#93c5fd]',
+            },
+            {
+              id: 'expenses',
+              title: t('additionalServices.expensesTitle', 'Institutional Expenses'),
+              desc: t('additionalServices.expensesDesc', 'Record institution expenses and review structured weekly and monthly expense reports.'),
+              icon: 'account_balance_wallet',
+              tag: isKannada ? 'ವೆಚ್ಚ ನಿರ್ವಹಣೆ' : 'Expenses',
+              bg: 'bg-pastel-lavender dark:bg-purple-900/25',
+              color: 'text-secondary dark:text-purple-300',
+            },
+            {
+              id: 'management',
+              title: t('additionalServices.managementTitle', 'Executive Management Dashboard'),
+              desc: t('additionalServices.managementDesc', 'Management can monitor expenses, staff, and fee collection and review institution reports from one unified dashboard.'),
+              icon: 'analytics',
+              tag: isKannada ? 'ಡ್ಯಾಶ್‌ಬೋರ್ಡ್' : 'Executive',
+              bg: 'bg-pastel-mint dark:bg-emerald-900/25',
+              color: 'text-mint-text dark:text-emerald-300',
+            },
+          ].map((service) => (
+            <div
+              key={service.id}
+              className="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 flex flex-col justify-between hover:border-[#2a2fff]/40 transition-colors"
+            >
+              <div>
+                <div className="flex items-center justify-between mb-3">
+                  <div className={`w-9 h-9 rounded-xl ${service.bg} flex items-center justify-center ${service.color}`}>
+                    <Icon name={service.icon} className="text-[20px]" />
+                  </div>
+                  <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-600">
+                    {service.tag}
+                  </span>
+                </div>
+                <h4 className="font-[Plus_Jakarta_Sans] text-[15px] font-bold text-slate-900 dark:text-white leading-snug mb-1.5">
+                  {service.title}
+                </h4>
+                <p className="text-[12.5px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                  {service.desc}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   )
 }

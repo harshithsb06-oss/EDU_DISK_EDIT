@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import { Icon } from './Icon'
 import { REGIONAL_LOCATIONS, TOTAL_INSTITUTIONS_COUNT } from '../constants/product'
 import { useTranslation } from '../context/LanguageContext'
@@ -9,8 +9,9 @@ export function CampusRegionalMap() {
   const [selectedId, setSelectedId] = useState(null)
   const [hoveredId, setHoveredId] = useState(null)
   const { lang, isKannada, t } = useTranslation()
+  const shouldReduceMotion = useReducedMotion()
 
-  // Animated counter for "20 Institutions Served" summary card
+  // Animated counter for "20 Institutions" summary
   const { count: animatedTotal, ref: countRef } = useCountUp(TOTAL_INSTITUTIONS_COUNT, 1600)
 
   // Current active location object
@@ -32,10 +33,24 @@ export function CampusRegionalMap() {
     return { zoomScale: scale, panX: pX, panY: pY }
   }, [activeLocation])
 
+  const transitionConfig = shouldReduceMotion
+    ? { duration: 0 }
+    : { type: 'spring', stiffness: 140, damping: 24, mass: 0.8 }
+
+  const formatSummary = (loc) => {
+    const locName = isKannada ? loc.knName : loc.name
+    const isSingle = loc.count === 1
+    const countLabel = isKannada
+      ? isSingle ? 'ಸಂಸ್ಥೆ' : 'ಸಂಸ್ಥೆಗಳು'
+      : isSingle ? 'institution' : 'institutions'
+    return `${locName} · ${loc.count} ${countLabel}`
+  }
+
   return (
     <div className="w-full flex flex-col gap-6">
       {/* ======================================================== */}
-      {/* 1. PROMINENT SUMMARY CARD ABOVE MAP (20 Institutions)    */}
+      {/* 1. PROMINENT SUMMARY CARD ABOVE MAP                      */}
+      {/* "20 institutions across 6 locations"                     */}
       {/* ======================================================== */}
       <div
         ref={countRef}
@@ -51,9 +66,6 @@ export function CampusRegionalMap() {
               <span className="font-[Plus_Jakarta_Sans] text-[48px] sm:text-[62px] md:text-[72px] font-extrabold tracking-tight text-[#2a2fff] dark:text-[#60a5fa] leading-none drop-shadow-2xs">
                 {animatedTotal || TOTAL_INSTITUTIONS_COUNT}
               </span>
-              <span className="font-[Plus_Jakarta_Sans] text-[28px] sm:text-[34px] font-extrabold text-[#2a2fff]/70 dark:text-[#60a5fa]/70">
-                +
-              </span>
             </div>
 
             <div className="h-12 w-[1px] bg-slate-300 dark:bg-slate-700 hidden sm:block" />
@@ -61,119 +73,64 @@ export function CampusRegionalMap() {
             <div>
               <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#2a2fff]/10 dark:bg-[#2a2fff]/25 text-[#2a2fff] dark:text-[#93c5fd] text-[11px] font-extrabold uppercase tracking-wider mb-1">
                 <Icon name="verified" filled className="text-[13px]" />
-                <span>{t('map.totalServed', '20 Institutions Active')}</span>
+                <span>{isKannada ? 'ದೃಢೀಕೃತ ಜಾಲ' : 'Verified Regional Presence'}</span>
               </div>
-              <h3 className="font-[Plus_Jakarta_Sans] text-[20px] sm:text-[24px] font-extrabold text-slate-900 dark:text-white leading-tight">
-                {t('map.summaryTitle', 'Institutions Served')}
+              <h3 className="font-[Plus_Jakarta_Sans] text-[20px] sm:text-[26px] font-extrabold text-slate-900 dark:text-white leading-tight">
+                {isKannada ? '6 ಪ್ರದೇಶಗಳಲ್ಲಿ 20 ಶಿಕ್ಷಣ ಸಂಸ್ಥೆಗಳು' : '20 institutions across 6 locations'}
               </h3>
-              <p className="text-slate-600 dark:text-slate-300 text-[13px] sm:text-[14px] mt-0.5 max-w-[520px]">
-                {t('map.summarySubtitle', 'Across 6 vibrant regional campus hubs')}
+              <p className="text-slate-600 dark:text-slate-300 text-[13px] sm:text-[14px] mt-0.5 max-w-[560px]">
+                {isKannada
+                  ? 'ದಾವಣಗೆರೆ (6), ಹಿರೇಕೆರೂರು (7), ಹಾವೇರಿ (2), ಹರಿಹರ (2), ಮೋಟೇಬೆನ್ನೂರು (1), ಮತ್ತು ಹಿರೇತೋಗಲೇರಿ (2).'
+                  : 'Davanagere (6), Hirekerur (7), Haveri (2), Harihar (2), Motebennur (1), and Hirethogaleri (2).'}
               </p>
             </div>
           </div>
 
-          {/* Quick Hub Badges */}
+          {/* Quick Hub Badges & Single "Show all locations" control inside top card */}
           <div className="flex flex-wrap items-center gap-2 self-stretch md:self-auto justify-start md:justify-end">
-            {REGIONAL_LOCATIONS.map((loc) => (
+            {selectedId && (
               <button
-                key={loc.id}
-                onClick={() => setSelectedId(selectedId === loc.id ? null : loc.id)}
-                className={`px-3 py-1.5 rounded-xl text-[12px] font-bold transition-all duration-200 cursor-pointer flex items-center gap-1.5 border ${
-                  selectedId === loc.id
-                    ? 'bg-[#2a2fff] text-white border-[#2a2fff] shadow-sm'
-                    : 'bg-white/80 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-[#2a2fff]/40 dark:hover:border-[#2a2fff]/60'
-                }`}
+                onClick={() => setSelectedId(null)}
+                className="px-3 py-1.5 rounded-xl text-[12px] font-bold transition-all duration-200 cursor-pointer flex items-center gap-1.5 bg-pastel-blue dark:bg-[#2a2fff]/20 text-[#2a2fff] dark:text-[#93c5fd] border border-[#2a2fff]/30 hover:bg-[#2a2fff]/15 shadow-2xs shrink-0"
+                aria-label={isKannada ? 'ಎಲ್ಲಾ ಪ್ರದೇಶಗಳನ್ನು ತೋರಿಸಿ' : 'Show all locations'}
               >
-                <span>{isKannada ? loc.knName : loc.name}</span>
-                <span
-                  className={`text-[10px] px-1.5 py-0.2 rounded-full font-extrabold ${
-                    selectedId === loc.id
-                      ? 'bg-white/25 text-white'
-                      : 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200'
-                  }`}
-                >
-                  {loc.count}
-                </span>
+                <Icon name="refresh" className="text-[14px]" />
+                <span>{isKannada ? 'ಎಲ್ಲಾ ಪ್ರದೇಶಗಳು' : 'Show all locations'}</span>
               </button>
-            ))}
+            )}
+            {REGIONAL_LOCATIONS.map((loc) => {
+              const isSelected = selectedId === loc.id
+              return (
+                <button
+                  key={loc.id}
+                  onClick={() => setSelectedId(isSelected ? null : loc.id)}
+                  className={`px-3 py-1.5 rounded-xl text-[12px] font-bold transition-all duration-200 cursor-pointer flex items-center gap-1.5 border whitespace-nowrap ${
+                    isSelected
+                      ? 'bg-[#2a2fff] text-white border-[#2a2fff] shadow-sm'
+                      : 'bg-white/80 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-[#2a2fff]/40 dark:hover:border-[#2a2fff]/60'
+                  }`}
+                  aria-pressed={isSelected}
+                  aria-label={formatSummary(loc)}
+                >
+                  <span>{isKannada ? loc.knName : loc.name}</span>
+                  <span
+                    className={`text-[10px] px-1.5 py-0.2 rounded-full font-extrabold ${
+                      isSelected
+                        ? 'bg-white/25 text-white'
+                        : 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200'
+                    }`}
+                  >
+                    {loc.count}
+                  </span>
+                </button>
+              )
+            })}
           </div>
         </div>
       </div>
 
       {/* ======================================================== */}
-      {/* 2. TOP FILTER PILLS & RESET CONTROLS                    */}
-      {/* ======================================================== */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white/95 dark:bg-[#111827]/95 backdrop-blur-md p-3 sm:p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs">
-        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 w-full sm:w-auto">
-          {/* All Locations button */}
-          <button
-            onClick={() => setSelectedId(null)}
-            className={`px-3.5 py-2 rounded-xl text-[12px] sm:text-[13px] font-bold transition-all duration-200 flex items-center gap-1.5 cursor-pointer ${
-              selectedId === null
-                ? 'bg-[#0f172a] dark:bg-white text-white dark:text-[#0f172a] shadow-xs'
-                : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
-            }`}
-          >
-            <span>🗺️ {t('nav.allLocations', 'All Locations')}</span>
-            <span
-              className={`text-[10px] px-1.5 py-0.2 rounded-full font-extrabold ${
-                selectedId === null
-                  ? 'bg-white/25 dark:bg-black/20 text-white dark:text-[#0f172a]'
-                  : 'bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200'
-              }`}
-            >
-              {TOTAL_INSTITUTIONS_COUNT}
-            </span>
-          </button>
-
-          {/* Individual Location Pills */}
-          {REGIONAL_LOCATIONS.map((loc) => {
-            const isSelected = selectedId === loc.id
-            return (
-              <button
-                key={loc.id}
-                onClick={() => setSelectedId(isSelected ? null : loc.id)}
-                onMouseEnter={() => setHoveredId(loc.id)}
-                onMouseLeave={() => setHoveredId(null)}
-                className={`px-3 py-2 rounded-xl text-[12px] sm:text-[13px] font-bold transition-all duration-200 flex items-center gap-1.5 cursor-pointer whitespace-nowrap border ${
-                  isSelected
-                    ? 'bg-[#2a2fff] text-white border-[#2a2fff] shadow-md scale-[1.02]'
-                    : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
-                }`}
-              >
-                <span
-                  className="w-2.5 h-2.5 rounded-full inline-block"
-                  style={{ backgroundColor: loc.pinColor }}
-                />
-                <span>{isKannada ? loc.knName : loc.name}</span>
-                <span
-                  className={`text-[10px] px-1.5 py-0.2 rounded-full font-extrabold ${
-                    isSelected
-                      ? 'bg-white/25 text-white'
-                      : 'bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200'
-                  }`}
-                >
-                  {loc.count}
-                </span>
-              </button>
-            )
-          })}
-        </div>
-
-        {/* Reset Zoom Button */}
-        {selectedId && (
-          <button
-            onClick={() => setSelectedId(null)}
-            className="text-[12px] font-bold text-[#2a2fff] dark:text-[#60a5fa] hover:opacity-80 flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-pastel-blue dark:bg-[#2a2fff]/20 border border-[#2a2fff]/30 transition-all shadow-2xs cursor-pointer shrink-0"
-          >
-            <Icon name="refresh" className="text-[15px]" />
-            <span>{t('map.resetToOverview', 'Reset to Full Regional Map')}</span>
-          </button>
-        )}
-      </div>
-
-      {/* ======================================================== */}
-      {/* 3. SPLIT LAYOUT: ILLUSTRATED SVG MAP & DETAIL DRAWER     */}
+      {/* 2. SPLIT LAYOUT: ILLUSTRATED SVG MAP & DETAIL DRAWER     */}
       {/* ======================================================== */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
         
@@ -189,12 +146,12 @@ export function CampusRegionalMap() {
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
               <span className="text-[12px] font-bold text-slate-800 dark:text-slate-200 tracking-wide uppercase">
-                {isKannada ? 'ಪ್ರಾದೇಶಿಕ ಕ್ಯಾಂಪಸ್ ನಕ್ಷೆ' : 'Regional Campus Hubs Map'}
+                {isKannada ? 'ಪ್ರಾದೇಶಿಕ ನಕ್ಷೆ' : 'Regional Location Map'}
               </span>
             </div>
             <div className="flex items-center gap-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
               <Icon name="touch_app" className="text-[15px] text-[#2a2fff] dark:text-[#60a5fa]" />
-              <span>{t('map.zoomHint', 'Click markers to zoom')}</span>
+              <span>{isKannada ? 'ಸ್ಥಳವನ್ನು ಆಯ್ಕೆಮಾಡಲು ಕ್ಲಿಕ್ ಮಾಡಿ' : 'Click a marker to zoom'}</span>
             </div>
           </div>
 
@@ -205,6 +162,7 @@ export function CampusRegionalMap() {
               viewBox="0 0 900 520"
               className="w-full h-full cursor-grab active:cursor-grabbing"
               style={{ touchAction: 'pan-x pan-y' }}
+              aria-label="EduDisk Regional Map"
             >
               <defs>
                 {/* Map Grid Pattern */}
@@ -220,13 +178,6 @@ export function CampusRegionalMap() {
                   <stop offset="0%" stopColor="#38BDF8" stopOpacity="0.85" />
                   <stop offset="50%" stopColor="#0284C7" stopOpacity="0.95" />
                   <stop offset="100%" stopColor="#0369A1" stopOpacity="0.90" />
-                </linearGradient>
-
-                {/* Highway Gradient */}
-                <linearGradient id="highwayGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#2A2FFF" />
-                  <stop offset="50%" stopColor="#6366F1" />
-                  <stop offset="100%" stopColor="#4F46E5" />
                 </linearGradient>
 
                 {/* Drop shadow for floating labels */}
@@ -246,16 +197,11 @@ export function CampusRegionalMap() {
                   x: panX,
                   y: panY,
                 }}
-                transition={{
-                  type: 'spring',
-                  stiffness: 140,
-                  damping: 24,
-                  mass: 0.8,
-                }}
+                transition={transitionConfig}
                 style={{ originX: '450px', originY: '260px' }}
               >
                 {/* ======================================================== */}
-                {/* 1. PASTEL REGIONAL ZONES (6 HUBS)                       */}
+                {/* 1. PASTEL REGIONAL ZONES (6 LOCATIONS)                   */}
                 {/* ======================================================== */}
 
                 {/* Zone 1: Haveri (Pastel Lavender) */}
@@ -268,9 +214,6 @@ export function CampusRegionalMap() {
                   strokeWidth="1.5"
                   strokeDasharray="5 4"
                 />
-                <text x="135" y="80" fill="#7C3AED" fontSize="10" fontWeight="bold" opacity="0.75" letterSpacing="0.8">
-                  HAVERI CLUSTER
-                </text>
 
                 {/* Zone 2: Motebennur (Pastel Pink) */}
                 <path
@@ -293,9 +236,6 @@ export function CampusRegionalMap() {
                   strokeWidth="1.5"
                   strokeDasharray="5 4"
                 />
-                <text x="390" y="180" fill="#EA580C" fontSize="10" fontWeight="bold" opacity="0.75" letterSpacing="0.8">
-                  HARIHAR CLUSTER
-                </text>
 
                 {/* Zone 4: Davanagere (Pastel Blue) */}
                 <path
@@ -307,9 +247,6 @@ export function CampusRegionalMap() {
                   strokeWidth="1.5"
                   strokeDasharray="5 4"
                 />
-                <text x="560" y="270" fill="#2563EB" fontSize="10" fontWeight="bold" opacity="0.8" letterSpacing="0.8">
-                  DAVANAGERE EDUCATION HUB
-                </text>
 
                 {/* Zone 5: Hirekerur (Pastel Mint) */}
                 <path
@@ -321,9 +258,6 @@ export function CampusRegionalMap() {
                   strokeWidth="1.5"
                   strokeDasharray="5 4"
                 />
-                <text x="110" y="325" fill="#059669" fontSize="10" fontWeight="bold" opacity="0.8" letterSpacing="0.8">
-                  HIREKERUR CLUSTER
-                </text>
 
                 {/* Zone 6: Hirethogaleri (Pastel Amber) */}
                 <path
@@ -340,7 +274,7 @@ export function CampusRegionalMap() {
                 {/* 2. TUNGABHADRA RIVER SYSTEM & TRIBUTARIES                */}
                 {/* ======================================================== */}
 
-                {/* Kumadvathi Tributary (from Hirekerur toward Tungabhadra) */}
+                {/* Kumadvathi Tributary */}
                 <path
                   d="M 160 430 Q 210 380 270 330 Q 310 290 350 255"
                   fill="none"
@@ -353,7 +287,7 @@ export function CampusRegionalMap() {
                   Kumadvathi
                 </text>
 
-                {/* Varada Tributary (near Haveri) */}
+                {/* Varada Tributary */}
                 <path
                   d="M 90 100 Q 140 140 220 170 Q 280 190 340 240"
                   fill="none"
@@ -455,21 +389,32 @@ export function CampusRegionalMap() {
                 </g>
 
                 {/* ======================================================== */}
-                {/* 4. LOCATION PINS & FLOATING LABELS (COUNTS ONLY!)        */}
+                {/* 4. ONE MARKER PER LOCATION (NAME + COUNT ONLY)           */}
                 {/* ======================================================== */}
                 {REGIONAL_LOCATIONS.map((loc) => {
                   const isSelected = selectedId === loc.id
                   const isHovered = hoveredId === loc.id
                   const highlight = isSelected || isHovered
+                  const locText = `${isKannada ? loc.knName : loc.name} · ${loc.count}`
 
                   return (
                     <g
                       key={loc.id}
                       transform={`translate(${loc.mapX}, ${loc.mapY})`}
                       onClick={() => setSelectedId(isSelected ? null : loc.id)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault()
+                          setSelectedId(isSelected ? null : loc.id)
+                        }
+                      }}
                       onMouseEnter={() => setHoveredId(loc.id)}
                       onMouseLeave={() => setHoveredId(null)}
-                      className="cursor-pointer transition-transform duration-200"
+                      tabIndex={0}
+                      role="button"
+                      aria-label={formatSummary(loc)}
+                      aria-pressed={isSelected}
+                      className="cursor-pointer transition-transform duration-200 outline-none focus-visible:ring-2 focus-visible:ring-[#2a2fff]"
                       style={{ transformOrigin: `${loc.mapX}px ${loc.mapY}px` }}
                     >
                       {/* Pulse Wave Animation on Selected/Hovered Pin */}
@@ -479,7 +424,7 @@ export function CampusRegionalMap() {
                         r={highlight ? 24 : 15}
                         fill={isSelected ? '#2A2FFF' : loc.pinColor}
                         fillOpacity={highlight ? 0.35 : 0.18}
-                        className="animate-pulse"
+                        className={highlight ? 'animate-pulse' : ''}
                       />
 
                       {/* Outer Ring */}
@@ -500,54 +445,36 @@ export function CampusRegionalMap() {
                         fill={isSelected ? '#2A2FFF' : loc.pinColor}
                       />
 
-                      {/* FLOATING CAPSULE LABEL (LOCATION + COUNT ONLY) */}
+                      {/* FLOATING CAPSULE LABEL (LOCATION · COUNT) */}
                       <g
                         transform="translate(0, -32)"
                         className="transition-all duration-200"
                       >
-                        {/* Rounded White Capsule with Drop Shadow */}
+                        {/* Rounded Capsule with Drop Shadow */}
                         <rect
-                          x="-68"
+                          x="-74"
                           y="-14"
-                          width="136"
+                          width="148"
                           height="28"
                           rx="14"
-                          fill="#FFFFFF"
-                          className="dark:fill-[#1e293b]"
+                          fill={isSelected ? '#2A2FFF' : '#FFFFFF'}
+                          className={isSelected ? '' : 'dark:fill-[#1e293b]'}
                           stroke={isSelected ? '#2A2FFF' : '#E2E8F0'}
                           strokeWidth={isSelected ? 2.5 : 1.2}
                           filter="url(#labelShadow)"
                         />
 
-                        {/* Location Name */}
+                        {/* Location Name · Count Text */}
                         <text
-                          x="-10"
+                          x="0"
                           y="4"
-                          fill={isSelected ? '#2A2FFF' : '#0F172A'}
-                          className="dark:fill-slate-100"
+                          fill={isSelected ? '#FFFFFF' : '#0F172A'}
+                          className={isSelected ? '' : 'dark:fill-slate-100'}
                           fontSize="11.5"
                           fontWeight="bold"
                           textAnchor="middle"
                         >
-                          {isKannada ? loc.knName : loc.name}
-                        </text>
-
-                        {/* Institution Count Badge */}
-                        <circle
-                          cx="47"
-                          cy="0"
-                          r="9.5"
-                          fill={isSelected ? '#2A2FFF' : loc.pinColor}
-                        />
-                        <text
-                          x="47"
-                          y="3.5"
-                          fill="#FFFFFF"
-                          fontSize="9.5"
-                          fontWeight="extrabold"
-                          textAnchor="middle"
-                        >
-                          {loc.count}
+                          {locText}
                         </text>
                       </g>
                     </g>
@@ -560,14 +487,14 @@ export function CampusRegionalMap() {
             <div className="absolute bottom-3 right-3 flex items-center gap-1.5 bg-white/95 dark:bg-[#111827]/95 backdrop-blur-md px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs">
               <span className="text-[11px] font-bold text-slate-700 dark:text-slate-300">
                 {activeLocation
-                  ? `${t('map.activeViewing', 'Viewing Cluster')}: ${isKannada ? activeLocation.knName : activeLocation.name}`
-                  : `${t('nav.overview', 'Regional Overview')} (20 ${t('map.institutionsCount', 'Institutions')})`}
+                  ? formatSummary(activeLocation)
+                  : `${isKannada ? 'ಪ್ರಾದೇಶಿಕ ನೋಟ' : 'Regional Overview'} (20 ${isKannada ? 'ಸಂಸ್ಥೆಗಳು' : 'Institutions'})`}
               </span>
               {selectedId && (
                 <button
                   onClick={() => setSelectedId(null)}
                   className="text-[#2a2fff] dark:text-[#60a5fa] hover:opacity-80 ml-1 cursor-pointer font-bold text-[12px] px-1 rounded-sm"
-                  aria-label="Reset zoom"
+                  aria-label="Show all locations"
                 >
                   ✕
                 </button>
@@ -577,14 +504,14 @@ export function CampusRegionalMap() {
         </div>
 
         {/* ======================================================== */}
-        {/* 5. INSTITUTIONS DRAWER / DETAILS PANEL (5 cols desktop) */}
-        {/* CRITICAL: ONLY LOCATION NAME & INSTITUTION COUNT SHOWN!  */}
-        {/* ZERO INDIVIDUAL INSTITUTION NAMES ARE EVER DISPLAYED!   */}
+        {/* 3. LOCATION SUMMARY DRAWER (5 cols desktop)              */}
+        {/* Strictly Location Name and Institution Counts Only!       */}
+        {/* Zero Individual School / College Names Shown.            */}
         {/* ======================================================== */}
         <div className="lg:col-span-5 flex flex-col gap-4">
           <AnimatePresence mode="wait">
             {activeLocation ? (
-              /* FOCUSED CLUSTER DETAIL VIEW (STRICTLY AGGREGATE) */
+              /* FOCUSED LOCATION SUMMARY */
               <motion.div
                 key={activeLocation.id}
                 initial={{ opacity: 0, y: 15 }}
@@ -593,7 +520,7 @@ export function CampusRegionalMap() {
                 transition={{ duration: 0.25 }}
                 className="flex flex-col gap-4"
               >
-                {/* Active Region Header Card */}
+                {/* Active Region Card */}
                 <div className="bg-white dark:bg-[#111827] rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-xs">
                   <div className="flex items-center justify-between gap-2 mb-3">
                     <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-pastel-blue dark:bg-[#2a2fff]/20 text-[#2a2fff] dark:text-[#93c5fd] border border-[#2a2fff]/25">
@@ -604,8 +531,9 @@ export function CampusRegionalMap() {
                     </span>
                   </div>
 
-                  <h3 className="font-[Plus_Jakarta_Sans] text-[26px] sm:text-[28px] font-extrabold text-slate-900 dark:text-white leading-tight">
-                    {isKannada ? activeLocation.knName : activeLocation.name}
+                  {/* Short Summary Title: e.g. "Hirekerur · 7 institutions" / "Motebennur · 1 institution" */}
+                  <h3 className="font-[Plus_Jakarta_Sans] text-[24px] sm:text-[28px] font-extrabold text-[#2a2fff] dark:text-[#60a5fa] leading-tight">
+                    {formatSummary(activeLocation)}
                   </h3>
 
                   {/* Prominent Aggregate Metric */}
@@ -614,57 +542,57 @@ export function CampusRegionalMap() {
                       <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                         {isKannada ? 'ಸೇವೆಯಲ್ಲಿರುವ ಸಂಸ್ಥೆಗಳು' : 'Institutions Served'}
                       </p>
-                      <p className="font-[Plus_Jakarta_Sans] text-[28px] font-extrabold text-[#2a2fff] dark:text-[#60a5fa] leading-none mt-1">
+                      <p className="font-[Plus_Jakarta_Sans] text-[30px] font-extrabold text-[#2a2fff] dark:text-[#60a5fa] leading-none mt-1">
                         {activeLocation.count}{' '}
                         <span className="text-[15px] font-bold text-slate-700 dark:text-slate-300">
                           {activeLocation.count === 1
-                            ? t('map.institutionCountSingle', 'Institution')
-                            : t('map.institutionsCount', 'Institutions')}
+                            ? isKannada ? 'ಸಂಸ್ಥೆ' : 'institution'
+                            : isKannada ? 'ಸಂಸ್ಥೆಗಳು' : 'institutions'}
                         </span>
                       </p>
                     </div>
                     <div className="w-12 h-12 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-[#2a2fff] dark:text-[#60a5fa] shadow-2xs">
-                      <Icon name="school" className="text-[26px]" />
+                      <Icon name="location_on" className="text-[26px]" />
                     </div>
                   </div>
 
-                  {/* Campus Types Present (General Types ONLY, NO NAMES!) */}
+                  {/* General Campus Types (No institution names) */}
                   <div className="mt-4">
                     <p className="text-[12px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-1.5">
-                      {t('map.campusTypes', 'Campus Types Served')}
+                      {isKannada ? 'ಕ್ಯಾಂಪಸ್ ವಿಭಾಗಗಳು' : 'Campus Categories'}
                     </p>
                     <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 text-[13px] font-semibold text-slate-800 dark:text-slate-200">
                       {isKannada ? activeLocation.knCampusTypes : activeLocation.campusTypes}
                     </div>
                   </div>
 
-                  {/* Regional Description */}
+                  {/* Regional Geographic Context */}
                   <p className="text-slate-600 dark:text-slate-300 text-[13px] sm:text-[14px] mt-4 leading-relaxed">
                     {isKannada ? activeLocation.knDescription : activeLocation.description}
                   </p>
 
-                  {/* Actions: Request Demo + Reset */}
+                  {/* Actions: Show all locations + Request Demo */}
                   <div className="pt-5 mt-5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
                     <button
                       onClick={() => setSelectedId(null)}
-                      className="text-[12px] font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex items-center gap-1 cursor-pointer"
+                      className="text-[12px] font-bold text-slate-700 dark:text-slate-300 hover:text-[#2a2fff] dark:hover:text-[#60a5fa] flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                     >
                       <Icon name="arrow_back" className="text-[15px]" />
-                      <span>{t('map.resetToOverview', 'Full Map')}</span>
+                      <span>{isKannada ? 'ಎಲ್ಲಾ ಪ್ರದೇಶಗಳನ್ನು ತೋರಿಸಿ' : 'Show all locations'}</span>
                     </button>
 
                     <a
                       href="#contact"
                       className="btn-primary px-4 py-2 rounded-xl text-[12px] font-bold shadow-xs flex items-center gap-1.5"
                     >
-                      <span>{t('nav.bookDemo', 'Book Demo')}</span>
+                      <span>{isKannada ? 'ಡೆಮೊ ಬುಕ್ ಮಾಡಿ' : 'Book Demo'}</span>
                       <Icon name="arrow_forward" className="text-[14px]" />
                     </a>
                   </div>
                 </div>
               </motion.div>
             ) : (
-              /* OVERVIEW DIRECTORY OF THE 6 REGIONAL HUBS (STRICTLY AGGREGATE) */
+              /* OVERVIEW OF ALL 6 LOCATIONS (AGGREGATE COUNTS ONLY) */
               <motion.div
                 key="all-overview"
                 initial={{ opacity: 0 }}
@@ -673,22 +601,22 @@ export function CampusRegionalMap() {
                 className="bg-white dark:bg-[#111827] rounded-3xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col gap-4"
               >
                 <div>
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-pastel-mint dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 text-[11px] font-bold mb-2">
-                    <Icon name="hub" className="text-[14px]" />
-                    <span>{isKannada ? 'ಸಕ್ರಿಯ ಪ್ರಾದೇಶಿಕ ಉಪಸ್ಥಿತಿ' : 'Active Regional Presence'}</span>
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-pastel-blue dark:bg-[#2a2fff]/20 text-[#2a2fff] dark:text-[#93c5fd] text-[11px] font-bold mb-2">
+                    <Icon name="public" className="text-[14px]" />
+                    <span>{isKannada ? 'ಎಲ್ಲಾ ಪ್ರದೇಶಗಳು' : 'All Locations'}</span>
                   </div>
                   <h3 className="font-[Plus_Jakarta_Sans] text-[20px] font-bold text-slate-900 dark:text-white leading-tight">
-                    {isKannada ? 'ನಕ್ಷೆಯಲ್ಲಿ ಯಾವುದೇ ಕೇಂದ್ರವನ್ನು ಆರಿಸಿ' : 'Select a Cluster to Explore'}
+                    {isKannada ? '6 ಪ್ರದೇಶಗಳಲ್ಲಿ 20 ಶಿಕ್ಷಣ ಸಂಸ್ಥೆಗಳು' : '20 institutions across 6 locations'}
                   </h3>
                   <p className="text-slate-600 dark:text-slate-300 text-[13px] mt-1 leading-relaxed">
                     {isKannada
-                      ? 'ಆಯಾ ಭಾಗದ ಶಿಕ್ಷಣ ಸಂಸ್ಥೆಗಳ ಸಂಖ್ಯೆ ಮತ್ತು ಸೌಲಭ್ಯಗಳನ್ನು ಜೂಮ್ ಮಾಡಿ ನೋಡಲು ಕೆಳಗಿನ ಯಾವುದೇ ಕೇಂದ್ರವನ್ನು ಕ್ಲಿಕ್ ಮಾಡಿ.'
-                      : 'Click any education hub below to zoom directly into that cluster and view aggregated capability stats.'}
+                      ? 'ನಕ್ಷೆಯಲ್ಲಿ ವಿವರಗಳನ್ನು ನೋಡಲು ಕೆಳಗಿನ ಯಾವುದೇ ಪ್ರದೇಶವನ್ನು ಆಯ್ಕೆಮಾಡಿ.'
+                      : 'Select any location on the map or in the list below to zoom to it and view details.'}
                   </p>
                 </div>
 
-                {/* 6 Regional Hub Mini Cards */}
-                <div className="flex flex-col gap-2.5 pt-1">
+                {/* 6 Locations List */}
+                <div className="flex flex-col gap-2 pt-1">
                   {REGIONAL_LOCATIONS.map((loc) => (
                     <button
                       key={loc.id}
@@ -696,6 +624,7 @@ export function CampusRegionalMap() {
                       onMouseEnter={() => setHoveredId(loc.id)}
                       onMouseLeave={() => setHoveredId(null)}
                       className="p-3 sm:p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 hover:bg-pastel-blue/60 dark:hover:bg-[#1e2a44] border border-slate-200/80 dark:border-slate-700/80 hover:border-[#2a2fff]/40 transition-all text-left flex items-center justify-between cursor-pointer group"
+                      aria-label={formatSummary(loc)}
                     >
                       <div className="flex items-center gap-3">
                         <span
@@ -713,11 +642,11 @@ export function CampusRegionalMap() {
                       </div>
 
                       <div className="flex items-center gap-2">
-                        <span className="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-white dark:bg-slate-700 text-[#2a2fff] dark:text-[#93c5fd] border border-slate-200 dark:border-slate-600 shadow-2xs">
+                        <span className="text-[12px] font-extrabold px-3 py-1 rounded-full bg-white dark:bg-slate-700 text-[#2a2fff] dark:text-[#93c5fd] border border-slate-200 dark:border-slate-600 shadow-2xs">
                           {loc.count}{' '}
                           {loc.count === 1
-                            ? t('map.institutionCountSingle', 'Institution')
-                            : t('map.institutionsCount', 'Institutions')}
+                            ? isKannada ? 'ಸಂಸ್ಥೆ' : 'institution'
+                            : isKannada ? 'ಸಂಸ್ಥೆಗಳು' : 'institutions'}
                         </span>
                         <Icon
                           name="chevron_right"
@@ -726,6 +655,19 @@ export function CampusRegionalMap() {
                       </div>
                     </button>
                   ))}
+                </div>
+
+                {/* Total Count Footnote Badge */}
+                <div className="p-3 rounded-2xl bg-gradient-to-r from-pastel-blue/50 via-white to-pastel-mint/50 dark:from-[#162036] dark:via-[#111827] dark:to-[#162036] border border-blue-100 dark:border-slate-800 flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Icon name="check_circle" filled className="text-emerald-500 text-[16px]" />
+                    <span className="text-[12px] font-bold text-slate-700 dark:text-slate-200">
+                      {isKannada ? 'ಒಟ್ಟು ಸಕ್ರಿಯ ಸಂಸ್ಥೆಗಳು' : 'Total Active Institutions'}
+                    </span>
+                  </div>
+                  <span className="text-[13px] font-extrabold text-[#2a2fff] dark:text-[#60a5fa]">
+                    20
+                  </span>
                 </div>
               </motion.div>
             )}

@@ -40,21 +40,21 @@ export function RoleBranchTree() {
         },
         {
           id: 'adm-2',
-          title: isKannada ? 'ಸಿಬ್ಬಂದಿ ನಿರ್ವಹಣೆ & ಪ್ರವೇಶ' : 'Staff management & access',
+          title: isKannada ? 'ಸಿಬ್ಬಂದಿ ಆಡಳಿತ & ವೇತನ ನಿರ್ವಹಣೆ' : 'Staff administration & payroll',
           icon: 'badge',
-          tag: isKannada ? 'ಭದ್ರತೆ' : 'Security',
+          tag: isKannada ? 'ಸಿಬ್ಬಂದಿ' : 'HR & Payroll',
           desc: isKannada
-            ? 'ಉದ್ಯೋಗಿ ಐಡಿ, ವಿಷಯಗಳ ನಿಯೋಜನೆ, ಆಡಳಿತಾತ್ಮಕ ಜವಾಬ್ದಾರಿಗಳು ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್ ಮರುಹೊಂದಿಸುವಿಕೆ.'
-            : 'Employee ID credentials, subject assignment, administrative role flags, fee-only collection rights, and instant password reset.',
+            ? 'ಉದ್ಯೋಗಿ ಐಡಿ, ಮುಖ ಗುರುತಿಸುವಿಕೆ (Face Recognition) ಮೂಲಕ ಆನ್-ಸೈಟ್ ಸಿಬ್ಬಂದಿ ಹಾಜರಾತಿ, ವೇತನ ನಿರ್ವಹಣೆ, ಸ್ಯಾಲರಿ ಸ್ಲಿಪ್ ವಿತರಣೆ, ರಜೆ ಅರ್ಜಿ ಅನುಮೋದನೆ ಮತ್ತು ರಜೆ ದಾಖಲೆಗಳು.'
+            : 'Employee ID credentials, on-site staff attendance through face recognition, salary management, issuing salary slips, leave tracking, and leave approvals.',
         },
         {
           id: 'adm-3',
-          title: isKannada ? 'ಶೈಕ್ಷಣಿಕ ರಚನೆ ಸೆಟಪ್' : 'Academic structure setup',
+          title: isKannada ? 'ಶೈಕ್ಷಣಿಕ ರಚನೆ & ಹಾಲ್ ಟಿಕೆಟ್' : 'Academic structure & hall tickets',
           icon: 'class',
           tag: isKannada ? 'ಪಠ್ಯಕ್ರಮ' : 'Curriculum',
           desc: isKannada
-            ? 'ಶೈಕ್ಷಣಿಕ ವರ್ಷದ ತರಗತಿಗಳು, ವಿಭಾಗಗಳು, ವಿಷಯಗಳು ಮತ್ತು ಪರೀಕ್ಷಾ ವಿಧಾನಗಳ ಸಂರಚನೆ.'
-            : 'Configure classes, sections, subjects, course allocations, and examination types for the academic year.',
+            ? 'ಶೈಕ್ಷಣಿಕ ವರ್ಷದ ತರಗತಿಗಳು, ವಿಭಾಗಗಳು, ವಿಷಯಗಳು, ಪರೀಕ್ಷಾ ವೇಳಾಪಟ್ಟಿ, ಹಾಲ್ ಟಿಕೆಟ್‌ಗಳು ಮತ್ತು ಕಸ್ಟಮೈಸ್ಡ್ ಅಂಕಪಟ್ಟಿಗಳ ವಿನ್ಯಾಸ.'
+            : 'Configure classes, sections, subjects, exam schedules, hall tickets, and customized marks cards for the campus.',
         },
         {
           id: 'adm-4',
@@ -67,21 +67,21 @@ export function RoleBranchTree() {
         },
         {
           id: 'adm-5',
-          title: isKannada ? 'ಶುಲ್ಕ ನಿಯೋಜನೆ & ಲೆಡ್ಜರ್' : 'Fee assignment & ledger',
+          title: isKannada ? 'ಶುಲ್ಕ ನಿರ್ವಹಣೆ & ಬಾಕಿ ರಿಮೈಂಡರ್' : 'Fee collection & dues reminders',
           icon: 'receipt_long',
           tag: isKannada ? 'ಹಣಕಾಸು' : 'Finance',
           desc: isKannada
-            ? 'ಕಂತುಗಳ ಶುಲ್ಕ ನಿಗದಿ, ನಗದು, UPI, ಚೆಕ್ ಮತ್ತು ಬ್ಯಾಂಕ್ ಪಾವತಿಗಳ ರಸೀದಿಗಳು ಹಾಗೂ ಬಾಕಿ ವರದಿ.'
-            : 'Bulk or student-level fee assignment and payment recording (cash, UPI, cheque, bank transfer) with overdue statements and PDF receipts.',
+            ? 'ಕಂತುಗಳ ಶುಲ್ಕ ನಿಗದಿ, ಬಾಕಿ ಉಳಿದಿರುವ ಶುಲ್ಕದ ನಿರಂತರ ಟ್ರ್ಯಾಕಿಂಗ್, ಪೋಷಕರಿಗೆ ವಾಟ್ಸಾಪ್ ಶುಲ್ಕ ಜ್ಞಾಪನೆಗಳು ಮತ್ತು ಪಾವತಿ ರಸೀದಿಗಳು.'
+            : 'Bulk or student-level fee assignment, tracking of outstanding fee dues, automated WhatsApp fee reminders to guardians, and payment receipts (UPI, cash, cheque, bank transfer).',
         },
         {
           id: 'adm-6',
-          title: isKannada ? 'ವಾಟ್ಸಾಪ್ ಬ್ರಾಡ್‌ಕಾಸ್ಟ್' : 'WhatsApp broadcasts',
+          title: isKannada ? 'ವಾಟ್ಸಾಪ್ ಬ್ರಾಡ್‌ಕಾಸ್ಟ್ & ಕನ್ನಡ ಸಂದೇಶ' : 'WhatsApp broadcasts & alerts',
           icon: 'campaign',
           tag: isKannada ? 'ಅಲರ್ಟ್‌ಗಳು' : 'Alerts',
           desc: isKannada
-            ? 'ಗೈರುಹಾಜರಿ ಮತ್ತು ಪರೀಕ್ಷಾ ಫಲಿತಾಂಶಗಳನ್ನು ಅಧಿಕೃತ ವಾಟ್ಸಾಪ್ ಮೂಲಕ ಪೋಷಕರಿಗೆ ತಲುಪಿಸುವ ವ್ಯವಸ್ಥೆ.'
-            : 'Bulk absence notifications and examination-result messages dispatched via official WhatsApp with live delivery receipts.',
+            ? 'ಗೈರುಹಾಜರಿ ಮತ್ತು ಪರೀಕ್ಷಾ ಫಲಿತಾಂಶಗಳನ್ನು ಅಧಿಕೃತ ವಾಟ್ಸಾಪ್ ಮೂಲಕ ಕನ್ನಡ ಹಾಗೂ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಪೋಷಕರಿಗೆ ತಲುಪಿಸುವ ವ್ಯವಸ್ಥೆ.'
+            : 'Bulk absence notifications and examination-result messages dispatched via official WhatsApp, with full support for messaging in Kannada.',
         },
         {
           id: 'adm-7',
@@ -94,12 +94,39 @@ export function RoleBranchTree() {
         },
         {
           id: 'adm-8',
-          title: isKannada ? 'ಪ್ರಮಾಣಪತ್ರಗಳು & ದಾಖಲೆಗಳು' : 'Certificates & documents',
+          title: isKannada ? 'ಪ್ರಮಾಣಪತ್ರಗಳು & ಅಂಕಪಟ್ಟಿಗಳು' : 'Certificates & marks cards',
           icon: 'workspace_premium',
           tag: isKannada ? 'ಅಧಿಕೃತ PDF' : 'Official PDFs',
           desc: isKannada
-            ? 'ಒಂದೇ ಕ್ಲಿಕ್‌ನಲ್ಲಿ ಸ್ಟಡಿ ಸರ್ಟಿಫಿಕೇಟ್, ವರ್ಗಾವಣೆ ಪ್ರಮಾಣಪತ್ರ (TC) ಮತ್ತು ಬೋನಫೈಡ್ PDF ಮುದ್ರಣ.'
-            : 'One-click automated generation of study certificates, transfer certificates (TC), and bonafide PDFs from existing student records.',
+            ? 'ಒಂದೇ ಕ್ಲಿಕ್‌ನಲ್ಲಿ ಸ್ಟಡಿ ಸರ್ಟಿಫಿಕೇಟ್, ವರ್ಗಾವಣೆ ಪ್ರಮಾಣಪತ್ರ (TC), ಕಸ್ಟಮೈಸ್ಡ್ ಅಂಕಪಟ್ಟಿಗಳು ಮತ್ತು ಬೋನಫೈಡ್ PDF ಮುದ್ರಣ.'
+            : 'One-click automated generation of study certificates, transfer certificates (TC), customized marks cards, and bonafide PDFs from student records.',
+        },
+        {
+          id: 'adm-9',
+          title: isKannada ? 'ಸಂಸ್ಥೆಯ ವೆಚ್ಚಗಳ ನಿರ್ವಹಣೆ' : 'Institutional expenses',
+          icon: 'account_balance_wallet',
+          tag: isKannada ? 'ವೆಚ್ಚಗಳು' : 'Expenses',
+          desc: isKannada
+            ? 'ಸಂಸ್ಥೆಯ ದೈನಂದಿನ ಮತ್ತು ಆಡಳಿತಾತ್ಮಕ ವೆಚ್ಚಗಳನ್ನು ದಾಖಲಿಸಿ, ಸಾಪ್ತಾಹಿಕ ಮತ್ತು ಮಾಸಿಕ ವೆಚ್ಚಗಳ ಸಮಗ್ರ ವರದಿಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.'
+            : 'Record institution expenses and review structured weekly and monthly expense reports.',
+        },
+        {
+          id: 'adm-10',
+          title: isKannada ? 'ಮ್ಯಾನೇಜ್‌ಮೆಂಟ್ ಆ್ಯಪ್ & ಡ್ಯಾಶ್‌ಬೋರ್ಡ್' : 'Management app & dashboard',
+          icon: 'analytics',
+          tag: isKannada ? 'ನಿರ್ವಹಣೆ' : 'Management',
+          desc: isKannada
+            ? 'ಆಡಳಿತ ಮಂಡಳಿಯು ವೆಚ್ಚಗಳು, ಸಿಬ್ಬಂದಿ ಹಾಜರಾತಿ ಮತ್ತು ಶುಲ್ಕ ಸಂಗ್ರಹವನ್ನು ಮೇಲ್ವಿಚಾರಣೆ ಮಾಡಲು ಮತ್ತು ವರದಿಗಳನ್ನು ವೀಕ್ಷಿಸಲು ಒಂದೇ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್.'
+            : 'Management can monitor expenses, staff, and fee collection and review institution reports from one unified executive dashboard.',
+        },
+        {
+          id: 'adm-11',
+          title: isKannada ? 'ಬಸ್ ಸಾರಿಗೆ & ಡೀಸೆಲ್ ಬಳಕೆ' : 'Bus transport & diesel tracking',
+          icon: 'directions_bus',
+          tag: isKannada ? 'ಸಾರಿಗೆ' : 'Transport',
+          desc: isKannada
+            ? 'ಸಂಸ್ಥೆಯ ಪ್ರತಿಯೊಂದು ಬಸ್‌ನ ಡೀಸೆಲ್ ಬಳಕೆಯನ್ನು ನಿಖರವಾಗಿ ಟ್ರ್ಯಾಕ್ ಮಾಡಿ ಮತ್ತು ವಾಹನ ಇಂಧನ ವೆಚ್ಚದ ದಾಖಲೆಗಳನ್ನು ನಿರ್ವಹಿಸಿ.'
+            : 'Track diesel usage for each institution bus, keeping fuel consumption and vehicle route mileage accounted for.',
         },
       ],
     },
@@ -158,13 +185,31 @@ export function RoleBranchTree() {
             ? 'ವಿಶೇಷ ಕಾರ್ಯಕ್ರಮ ಅಥವಾ ರಜೆಯ ಸಂದರ್ಭದಲ್ಲಿ ಪೀರಿಯಡ್ ರದ್ದುಗೊಳಿಸಿ ಕಾರಣ ನಮೂದಿಸುವ ಸೌಲಭ್ಯ.'
             : 'Cancel scheduled periods with institutional reason codes (sports meet, guest lecture, rain holiday) preserving attendance accuracy.',
         },
+        {
+          id: 'stf-5',
+          title: isKannada ? 'ತರಗತಿ ಚಟುವಟಿಕೆಗಳ ಫೋಟೋ' : 'Classroom activity photos',
+          icon: 'add_a_photo',
+          tag: isKannada ? 'ಚಟುವಟಿಕೆಗಳು' : 'Activities',
+          desc: isKannada
+            ? 'ಶಿಕ್ಷಕರು ತರಗತಿಯ ದೈನಂದಿನ ಕಲಿಕಾ ಚಟುವಟಿಕೆಗಳು ಮತ್ತು ಕಾರ್ಯಕ್ರಮಗಳ ಫೋಟೋಗಳನ್ನು ಆ್ಯಪ್‌ನಲ್ಲಿ ತೆಗೆದು ಪೋಷಕರೊಂದಿಗೆ ಸುಲಭವಾಗಿ ಹಂಚಿಕೊಳ್ಳಬಹುದು.'
+            : 'Staff can take photos of daily student activities in the app and share those photos with parents.',
+        },
+        {
+          id: 'stf-6',
+          title: isKannada ? 'ಹೋಮ್‌ವರ್ಕ್ & ಪ್ರಕಟಣೆಗಳು' : 'Homework & announcements',
+          icon: 'campaign',
+          tag: isKannada ? 'ಸೂಚನೆಗಳು' : 'Assignments',
+          desc: isKannada
+            ? 'ದೈನಂದಿನ ಮನೆಕೆಲಸಗಳು, ಪಠ್ಯ ಸೂಚನೆಗಳು ಮತ್ತು ತರಗತಿ ಪ್ರಕಟಣೆಗಳನ್ನು ನೇರವಾಗಿ ಪೋಷಕರಿಗೆ ಕಳುಹಿಸುವ ವ್ಯವಸ್ಥೆ.'
+            : 'Teachers broadcast homework assignments, lesson notes, and classroom announcements directly to parents.',
+        },
       ],
     },
     {
       id: 'parents',
       name: isKannada ? 'ಪೋಷಕರು' : 'Guardians',
-      sublabel: isKannada ? 'ವಾಟ್ಸಾಪ್‌ನಲ್ಲಿ ಪೋಷಕರು' : 'Parents on WhatsApp',
-      badge: isKannada ? 'ಆ್ಯಪ್ ಅಗತ್ಯವಿಲ್ಲ' : 'No App Required',
+      sublabel: isKannada ? 'ಪೇರೆಂಟ್ ಆ್ಯಪ್ + ವಾಟ್ಸಾಪ್' : 'Parent App & WhatsApp',
+      badge: isKannada ? 'ದ್ವಿಮುಖ ಸಂಪರ್ಕ' : 'App + Direct WhatsApp',
       icon: 'family_restroom',
       theme: {
         accent: 'text-mint-text dark:text-emerald-300',
@@ -176,8 +221,8 @@ export function RoleBranchTree() {
         lineColor: '#10B981',
       },
       description: isKannada
-        ? 'ಯಾವುದೇ ಹೊಸ ಆ್ಯಪ್ ಅಥವಾ ಪಾಸ್‌ವರ್ಡ್ ಕಿರಿಕಿರಿಯಿಲ್ಲದೆ, ಪೋಷಕರು ದಿನನಿತ್ಯ ಬಳಸುವ ವಾಟ್ಸಾಪ್‌ಗೇ ನೇರ ಸಂದೇಶಗಳು.'
-        : 'Zero-friction guardian updates delivered directly to standard WhatsApp with no separate apps to download or passwords to lose.',
+        ? 'ಪೋಷಕರು ಪೇರೆಂಟ್ ಆ್ಯಪ್‌ನಲ್ಲಿ ವಿದ್ಯಾರ್ಥಿ ದಾಖಲೆಗಳು, ಹೋಮ್‌ವರ್ಕ್ ಮತ್ತು ಪ್ರಕಟಣೆಗಳನ್ನು ವೀಕ್ಷಿಸಬಹುದು. ಜೊತೆಗೆ ಯಾವುದೇ ಆ್ಯಪ್ ಇಲ್ಲದೆಯೇ ನೇರ ವಾಟ್ಸಾಪ್ ಮೂಲಕ ಗೈರುಹಾಜರಿ ಮತ್ತು ಪರೀಕ್ಷಾ ಅಂಕಗಳ ಸಂದೇಶಗಳನ್ನು ಕನ್ನಡದಲ್ಲೂ ಪಡೆಯಬಹುದು.'
+        : 'Parents can view student records, track homework, and receive teacher announcements in the parent app, while instant WhatsApp absence and published-result alerts continue to be received without installing any app.',
       features: [
         {
           id: 'par-1',
@@ -185,8 +230,8 @@ export function RoleBranchTree() {
           icon: 'event_busy',
           tag: isKannada ? 'ವಾಟ್ಸಾಪ್' : 'WhatsApp Alert',
           desc: isKannada
-            ? 'ವಿದ್ಯಾರ್ಥಿಯ ಹೆಸರು, ತರಗತಿ, ಪೀರಿಯಡ್ ಮತ್ತು ದಿನಾಂಕದ ವಿವರಗಳೊಂದಿಗೆ ನಿಮಿಷಗಳಲ್ಲೇ ಪೋಷಕರಿಗೆ ವಾಟ್ಸಾಪ್ ಸಂದೇಶ.'
-            : 'Automated notification sent to guardian phone with student name, class, period slot, and date within minutes of absence.',
+            ? 'ವಿದ್ಯಾರ್ಥಿಯ ಹೆಸರು, ತರಗತಿ, ಪೀರಿಯಡ್ ಮತ್ತು ದಿನಾಂಕದ ವಿವರಗಳೊಂದಿಗೆ ನಿಮಿಷಗಳಲ್ಲೇ ಪೋಷಕರಿಗೆ ವಾಟ್ಸಾಪ್ ಸಂದೇಶ (ಆ್ಯಪ್ ಇಲ್ಲದೆಯೂ ಲಭ್ಯ).'
+            : 'Automated notification sent to guardian phone with student name, class, period slot, and date within minutes of absence (received without installing the parent app).',
         },
         {
           id: 'par-2',
@@ -194,35 +239,44 @@ export function RoleBranchTree() {
           icon: 'score',
           tag: isKannada ? 'ಗ್ರೇಡ್‌ಗಳು' : 'Grades',
           desc: isKannada
-            ? 'ಫಲಿತಾಂಶ ಪ್ರಕಟವಾದ ತಕ್ಷಣ ವಿಷಯವಾರು ಅಂಕಗಳು ಮತ್ತು ಒಟ್ಟು ಶೇಕಡಾವಾರು ಅಂಕಗಳ ಸಮಗ್ರ ವರದಿ ಪೋಷಕರ ಮೊಬೈಲ್‌ಗೆ ರವಾನೆ.'
+            ? 'ಫಲಿತಾಂಶ ಪ್ರಕಟವಾದ ತಕ್ಷಣ ವಿಷಯವಾರು ಅಂಕಗಳು ಮತ್ತು ಒಟ್ಟು ಶೇಕಡಾವಾರು ಅಂಕಗಳ ಸಮಗ್ರ ವರದಿ ಪೋಷಕರ ಮೊಬೈಲ್‌ಗೆ ನೇರ ರವಾನೆ.'
             : 'Formatted examination report cards sent to parents upon publishing — includes individual subject marks and total percentage.',
         },
         {
           id: 'par-3',
-          title: isKannada ? 'ಶುಲ್ಕ ರಸೀದಿ ದೃಢೀಕರಣ' : 'Fee receipt confirmations',
+          title: isKannada ? 'ಶುಲ್ಕ ರಸೀದಿ & ಬಾಕಿ ರಿಮೈಂಡರ್' : 'Fee receipts & dues reminders',
           icon: 'receipt',
           tag: isKannada ? 'ರಸೀದಿ' : 'Receipts',
           desc: isKannada
-            ? 'ಕಚೇರಿಯಲ್ಲಿ ಶುಲ್ಕ ಪಾವತಿಸಿದ ತಕ್ಷಣ ಡಿಜಿಟಲ್ ದೃಢೀಕರಣ ಮತ್ತು ರಶೀದಿ ವಿವರ ಪೋಷಕರ ವಾಟ್ಸಾಪ್‌ಗೆ ತಲುಪುತ್ತದೆ.'
-            : 'Instant digital receipt acknowledgment delivered to parent mobile the moment an instalment is recorded.',
+            ? 'ಕಚೇರಿಯಲ್ಲಿ ಶುಲ್ಕ ಪಾವತಿಸಿದ ತಕ್ಷಣ ಡಿಜಿಟಲ್ ದೃಢೀಕರಣ ರಸೀದಿ ಮತ್ತು ಬಾಕಿ ಇರುವ ಶುಲ್ಕದ ನಯವಾದ ವಾಟ್ಸಾಪ್ ಜ್ಞಾಪನೆಗಳು.'
+            : 'Instant digital receipt acknowledgment delivered to parent mobile upon payment, plus automated gentle WhatsApp fee reminders for outstanding dues.',
         },
         {
           id: 'par-4',
-          title: isKannada ? 'ಅಧಿಕೃತ ಬಿಸಿನೆಸ್ API' : 'Official WhatsApp Route',
-          icon: 'verified',
-          tag: isKannada ? 'ದೃಢೀಕೃತ' : 'Official Route',
+          title: isKannada ? 'ಕನ್ನಡದಲ್ಲಿ ವಾಟ್ಸಾಪ್ ಸಂದೇಶ' : 'Kannada WhatsApp messaging',
+          icon: 'translate',
+          tag: isKannada ? 'ಕನ್ನಡ ಬೆಂಬಲ' : 'Kannada Support',
           desc: isKannada
-            ? 'ಅಧಿಕೃತ ವಾಟ್ಸಾಪ್ ಬಿಸಿನೆಸ್ ಖಾತೆಯ ಮೂಲಕ ವಿಶ್ವಾಸಾರ್ಹ ಮತ್ತು ಅಧಿಕೃತ ರವಾನೆ.'
-            : 'Dispatched through official WhatsApp Business route — recognized and trusted by parents rather than unknown personal numbers.',
+            ? 'ಪೋಷಕರಿಗೆ ತಲುಪುವ ಎಲ್ಲಾ ಪ್ರಮುಖ ವಾಟ್ಸಾಪ್ ಅಧಿಸೂಚನೆಗಳು ಶುದ್ಧ ಕನ್ನಡ ಹಾಗೂ ಇಂಗ್ಲಿಷ್ ಭಾಷೆಗಳಲ್ಲಿ ಲಭ್ಯ.'
+            : 'EduDisk supports official WhatsApp notifications composed in authentic Kannada as well as English, ensuring complete clarity for all families.',
         },
         {
           id: 'par-5',
-          title: isKannada ? 'ಯಾವುದೇ ಪಾಸ್‌ವರ್ಡ್ ಕಿರಿಕಿರಿಯಿಲ್ಲ' : 'Zero login friction',
-          icon: 'info',
-          tag: isKannada ? 'ಸುಲಭ ಸಂಪರ್ಕ' : 'No Password',
+          title: isKannada ? 'ಪೇರೆಂಟ್ ಆ್ಯಪ್: ದಾಖಲೆಗಳು & ಹೋಮ್‌ವರ್ಕ್' : 'Parent app: records & homework',
+          icon: 'phone_android',
+          tag: isKannada ? 'ಪೇರೆಂಟ್ ಆ್ಯಪ್' : 'Parent App',
           desc: isKannada
-            ? 'ಪಾಸ್‌ವರ್ಡ್ ಮರೆತುಹೋಗುವ ಅಥವಾ ಆ್ಯಪ್ ಅಪ್‌ಡೇಟ್ ಮಾಡುವ ಯಾವುದೇ ತೊಂದರೆಯಿಲ್ಲದೆ ಸಂಪೂರ್ಣ ಮಾಹಿತಿ ಲಭ್ಯ.'
-            : 'Families stay informed directly through the chat app they already use daily, with no forgotten passwords or app store barriers.',
+            ? 'ಪೋಷಕರು ಪೇರೆಂಟ್ ಆ್ಯಪ್‌ನಲ್ಲಿ ತಮ್ಮ ಮಗುವಿನ ವಿವರವಾದ ಶೈಕ್ಷಣಿಕ ದಾಖಲೆಗಳು, ಹೋಮ್‌ವರ್ಕ್ ಮತ್ತು ಶಿಕ್ಷಕರ ಪ್ರಕಟಣೆಗಳನ್ನು ವೀಕ್ಷಿಸಬಹುದು.'
+            : 'Parents can view student records in the parent app and receive homework assignments and announcements directly from teachers.',
+        },
+        {
+          id: 'par-6',
+          title: isKannada ? 'ದೈನಂದಿನ ಚಟುವಟಿಕೆಗಳ ಫೋಟೋ ವೀಕ್ಷಣೆ' : 'Classroom activity updates',
+          icon: 'photo_library',
+          tag: isKannada ? 'ಫೋಟೋಗಳು' : 'Photos',
+          desc: isKannada
+            ? 'ಶಿಕ್ಷಕರು ಹಂಚಿಕೊಂಡ ತರಗತಿಯ ದೈನಂದಿನ ಕಲಿಕಾ ಚಟುವಟಿಕೆಗಳು ಮತ್ತು ಕಾರ್ಯಕ್ರಮಗಳ ಫೋಟೋಗಳನ್ನು ಪೋಷಕರು ಸುಲಭವಾಗಿ ವೀಕ್ಷಿಸಬಹುದು.'
+            : 'Parents can view shared photos of daily student learning activities and classroom events captured by staff.',
         },
       ],
     },

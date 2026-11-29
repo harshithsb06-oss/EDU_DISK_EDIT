@@ -137,22 +137,22 @@ export function ServicesSection() {
         check: 'text-mint-text dark:text-emerald-400',
       },
       desc: isKannada
-        ? 'ಸಿಬಿಎಸ್‌ಇ/ಐಸಿಎಸ್‌ಇ ಶಾಲೆಗಳು ಮತ್ತು ಪಿಯು ಅಕಾಡೆಮಿಗಳಿಗೆ ಆಧುನಿಕ ವೆಬ್‌ಸೈಟ್‌ಗಳು — ಮಾನ್ಯತೆ, ಬೋಧಕ ವರ್ಗ, ಗ್ಯಾಲರಿ, ವಾಟ್ಸಾಪ್ ವಿಚಾರಣೆ ಮತ್ತು ನೇರ ERP ಲಾಗಿನ್ ಬಟನ್.'
-        : 'Static sites for CBSE/ICSE schools and PU academies — affiliation, faculty, gallery, enquire on WhatsApp, Kannada and English where needed. Live examples include GV PU College and Mayur Global School.',
+        ? 'ಸಿಬಿಎಸ್‌ಇ/ಐಸಿಎಸ್‌ಇ ಶಾಲೆಗಳು ಮತ್ತು ಪಿಯು ಅಕಾಡೆಮಿಗಳಿಗೆ ಆಧುನಿಕ ವೆಬ್‌ಸೈಟ್‌ಗಳು — ಮಾನ್ಯತೆ, ಬೋಧಕ ವರ್ಗ, ಗ್ಯಾಲರಿ, ಸುದ್ದಿ ಮತ್ತು ಸುತ್ತೋಲೆಗಳ ಪ್ರಕಟಣೆ, ಗೂಗಲ್ ಇಂಡೆಕ್ಸಿಂಗ್ ಬೆಂಬಲ ಮತ್ತು ನೇರ ERP ಲಾಗಿನ್ ಬಟನ್.'
+        : 'Modern websites for schools and PU academies — showcasing affiliation, faculty, gallery, publishing latest news and notices, with Google indexing support and a direct ERP login button.',
       highlights: isKannada
         ? [
             'ಸಂಸ್ಥೆಯ ಬ್ರ್ಯಾಂಡಿಂಗ್‌ಗೆ ತಕ್ಕಂತೆ ಆಕರ್ಷಕ ವಿನ್ಯಾಸ',
-            'ವಾಟ್ಸಾಪ್ ಮೂಲಕ ನೇರ ಪ್ರವೇಶ ವಿಚಾರಣೆ',
-            'ಸಿಬಿಎಸ್‌ಇ/ಐಸಿಎಸ್‌ಇ ಮಾನ್ಯತಾ ವಿವರಗಳ ಪ್ರಕಟಣೆ',
+            'ತಾಜಾ ಶಾಲಾ ಸುದ್ದಿ ಮತ್ತು ಸುತ್ತೋಲೆಗಳ ಪ್ರಕಟಣೆ',
+            'ಸಂಸ್ಥೆಯ ವೆಬ್ ಶೋಧನೆಗಾಗಿ ಗೂಗಲ್ ಇಂಡೆಕ್ಸಿಂಗ್ ಬೆಂಬಲ',
             'erp.yourcollege.com ಲೈವ್ ಆದಾಗ ನೇರ ಲಾಗಿನ್ ಲಿಂಕ್',
-            'ಅತ್ಯಂತ ವೇಗದ ಕ್ಲೌಡ್ ಸರ್ವರ್ ಹೋಸ್ಟಿಂಗ್',
+            'ವಾಟ್ಸಾಪ್ ಮೂಲಕ ನೇರ ಪ್ರವೇಶ ವಿಚಾರಣೆ',
           ]
         : [
-            'Custom branding, not a template farm',
-            'Enquire and apply via WhatsApp',
-            'CBSE disclosure / ICSE affiliation blocks',
+            'Custom branding tailored to campus identity',
+            'Publish latest campus news and circular notices',
+            'Google indexing support for institution discovery',
             'Link to erp.yourdomain when you go live',
-            'Hosted on the same Nginx stack as the ERP',
+            'Enquire and apply via direct WhatsApp',
           ],
     },
   ], [isKannada])

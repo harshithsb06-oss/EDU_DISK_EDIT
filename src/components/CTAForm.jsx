@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { RevealOnScroll } from './RevealOnScroll'
 import { Icon } from './Icon'
@@ -6,11 +6,26 @@ import { useTranslation } from '../context/LanguageContext'
 
 export function CTAForm() {
   const [submitted, setSubmitted] = useState(false)
+  const [isCustomFeature, setIsCustomFeature] = useState(false)
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
   const [institution, setInstitution] = useState('')
   const [campusType, setCampusType] = useState('School (Nursery – 10)')
+  const institutionInputRef = useRef(null)
   const { isKannada, t } = useTranslation()
+
+  const handleRequestCustomFeature = () => {
+    setIsCustomFeature(true)
+    setCampusType(t('cta.typeCustom', 'Custom Institutional Feature Request'))
+    if (institutionInputRef.current) {
+      institutionInputRef.current.focus()
+    }
+  }
+
+  const handleResetToStandardDemo = () => {
+    setIsCustomFeature(false)
+    setCampusType(t('cta.typeSchool', 'School (Nursery – 10)'))
+  }
 
   const handleSubmit = (e) => {
     e.preventDefault()
@@ -20,6 +35,7 @@ export function CTAForm() {
       setName('')
       setPhone('')
       setInstitution('')
+      setIsCustomFeature(false)
     }, 4500)
   }
 
@@ -113,6 +129,7 @@ export function CTAForm() {
                     {t('cta.institutionLabel', 'Institution Name & Location')}
                   </label>
                   <input
+                    ref={institutionInputRef}
                     value={institution}
                     onChange={(e) => setInstitution(e.target.value)}
                     className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl px-4 py-3.5 focus:border-[#2a2fff] focus:ring-2 focus:ring-[#2a2fff]/20 outline-hidden transition-all placeholder:text-slate-400 dark:placeholder:text-slate-500 text-slate-900 dark:text-white text-[14px] shadow-2xs"
@@ -123,18 +140,33 @@ export function CTAForm() {
                 </div>
 
                 <div>
-                  <label className="block text-[13px] font-bold text-slate-700 dark:text-slate-300 mb-2 ml-1">
-                    {t('cta.typeLabel', 'Campus Category')}
-                  </label>
+                  <div className="flex items-center justify-between mb-2 ml-1">
+                    <label className="block text-[13px] font-bold text-slate-700 dark:text-slate-300">
+                      {t('cta.typeLabel', 'Campus Category')}
+                    </label>
+                    {isCustomFeature && (
+                      <span className="text-[11px] font-bold text-[#2a2fff] dark:text-[#93c5fd]">
+                        {t('cta.typeCustom', 'Custom Feature Request')}
+                      </span>
+                    )}
+                  </div>
                   <div className="relative">
                     <select
                       value={campusType}
-                      onChange={(e) => setCampusType(e.target.value)}
+                      onChange={(e) => {
+                        setCampusType(e.target.value)
+                        if (e.target.value === t('cta.typeCustom', 'Custom Institutional Feature Request')) {
+                          setIsCustomFeature(true)
+                        } else {
+                          setIsCustomFeature(false)
+                        }
+                      }}
                       className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl px-4 py-3.5 focus:border-[#2a2fff] focus:ring-2 focus:ring-[#2a2fff]/20 outline-hidden transition-all appearance-none text-slate-900 dark:text-white text-[14px] shadow-2xs cursor-pointer"
                     >
                       <option>{t('cta.typeSchool', 'School (Nursery – 10)')}</option>
                       <option>{t('cta.typePu', 'PU College (Arts, Comm, Science)')}</option>
                       <option>{t('cta.typeDegree', 'Degree / B.Ed / BCA College')}</option>
+                      <option>{t('cta.typeCustom', 'Custom Institutional Feature Request')}</option>
                     </select>
                     <Icon
                       name="unfold_more"
@@ -143,15 +175,53 @@ export function CTAForm() {
                   </div>
                 </div>
 
+                {isCustomFeature && (
+                  <div className="p-3.5 rounded-2xl bg-pastel-blue/50 dark:bg-[#2a2fff]/15 border border-[#2a2fff]/25 flex items-center justify-between gap-3 text-[12.5px] text-slate-700 dark:text-slate-200">
+                    <div className="flex items-center gap-2">
+                      <Icon name="handyman" className="text-[#2a2fff] dark:text-[#93c5fd] text-[18px] shrink-0" />
+                      <span>{t('cta.customFeatureNotice', 'Tell us about the specialized workflow or integration your campus needs.')}</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleResetToStandardDemo}
+                      className="text-[#2a2fff] dark:text-[#93c5fd] hover:underline font-bold text-[12px] whitespace-nowrap cursor-pointer shrink-0"
+                    >
+                      {isKannada ? 'ಲೈವ್ ಡೆಮೊಗೆ ಹಿಂತಿರುಗಿ' : 'Switch to Demo'}
+                    </button>
+                  </div>
+                )}
+
                 <button
                   className="btn-primary w-full py-4 rounded-2xl text-[16px] font-bold mt-2 shadow-md shadow-[#2a2fff]/25 cursor-pointer"
                   type="submit"
                 >
-                  {t('cta.submitBtn', 'Schedule Live Demo')}
+                  {isCustomFeature
+                    ? t('cta.submitCustomBtn', 'Submit Custom Feature Request')
+                    : t('cta.submitBtn', 'Schedule Live Demo')}
                 </button>
               </motion.form>
             )}
           </AnimatePresence>
+
+          {/* Custom Feature Enquiry Bar */}
+          {!submitted && (
+            <div className="mt-8 pt-6 border-t border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+              <div className="flex items-center gap-2">
+                <Icon name="extension" className="text-[#2a2fff] dark:text-[#60a5fa] text-[18px]" />
+                <span className="text-[13px] font-semibold text-slate-700 dark:text-slate-300">
+                  {t('cta.needCustomFeature', 'Need a custom feature for your institution?')}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={handleRequestCustomFeature}
+                className="text-[13px] font-bold text-[#2a2fff] dark:text-[#93c5fd] hover:underline flex items-center gap-1 cursor-pointer"
+              >
+                <span>{t('cta.requestCustomFeature', 'Request a custom feature')}</span>
+                <Icon name="arrow_forward" className="text-[14px]" />
+              </button>
+            </div>
+          )}
 
         </div>
       </RevealOnScroll>
